@@ -70,7 +70,8 @@ export async function verifyMetaSignature(rawBody: Uint8Array, signatureHeader: 
 }
 
 export function buildMetaPayload(body: JsonObject): JsonObject {
-  const to = typeof body.to === 'string' ? body.to.replace(/\D/g, '') : '';
+  const recipient = typeof body.to === 'string' ? body.to.trim() : '';
+  const to = /^[+0-9\s().-]+$/.test(recipient) ? recipient.replace(/\D/g, '') : recipient;
   const type = typeof body.type === 'string' ? body.type : '';
   const payload: JsonObject = { messaging_product: 'whatsapp', recipient_type: 'individual', to, type };
   if (type === 'text') {
