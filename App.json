@@ -1,0 +1,679 @@
+
+{
+  "app": {
+    "id": "hypebrand_product_management",
+    "name": "Hypebrand Product Management",
+    "version": "1.0.0",
+    "description": "Product catalog and inventory management",
+    "platform": "web",
+    "locale": "id-ID",
+    "timezone": "Asia/Jakarta"
+  },
+  "design_system": {
+    "framework": "mobile_first",
+    "font_family": "Inter",
+    "layout": {
+      "type": "responsive",
+      "mobile_width": 480,
+      "navigation": "bottom_navigation",
+      "content_width": "100%"
+    },
+    "theme": {
+      "mode": "light",
+      "primary": "#171717",
+      "secondary": "#737373",
+      "background": "#F8F8F8",
+      "surface": "#FFFFFF",
+      "success": "#16A34A",
+      "warning": "#F59E0B",
+      "danger": "#DC2626",
+      "border": "#E5E5E5"
+    },
+    "components": {
+      "card": {
+        "radius": 12,
+        "shadow": "subtle"
+      },
+      "button": {
+        "radius": 10,
+        "height": 44
+      },
+      "input": {
+        "radius": 10,
+        "height": 44
+      }
+    }
+  },
+  "backend": {
+    "provider": "supabase",
+    "project_id": "mvwflakurihhakdrlteg",
+    "schema": "public",
+    "table": "hypebrand_produk",
+    "primary_key": "id",
+    "operations": [
+      "select",
+      "insert",
+      "update",
+      "delete"
+    ],
+    "pagination": {
+      "enabled": true,
+      "page_size": 20
+    },
+    "sorting": {
+      "default_field": "title",
+      "default_order": "asc"
+    }
+  },
+  "data": {
+    "hypebrand_produk": {
+      "source": "supabase",
+      "schema": "public",
+      "table": "hypebrand_produk",
+      "primary_key": "id",
+      "fields": {
+        "id": {
+          "type": "text",
+          "default": "gen_random_uuid()",
+          "editable": false,
+          "required": false
+        },
+        "title": {
+          "type": "text",
+          "required": true,
+          "label": "Nama Produk"
+        },
+        "description": {
+          "type": "text",
+          "nullable": true,
+          "label": "Deskripsi"
+        },
+        "availability": {
+          "type": "text",
+          "default": "in_stock",
+          "label": "Ketersediaan"
+        },
+        "condition": {
+          "type": "text",
+          "default": "new",
+          "label": "Kondisi"
+        },
+        "price": {
+          "type": "numeric",
+          "nullable": true,
+          "label": "Harga Normal"
+        },
+        "sale_price": {
+          "type": "numeric",
+          "nullable": true,
+          "label": "Harga Promo"
+        },
+        "link": {
+          "type": "text",
+          "label": "WhatsApp URL",
+          "default": "database_default"
+        },
+        "image_link": {
+          "type": "text",
+          "nullable": true,
+          "label": "Gambar Utama"
+        },
+        "additional_image_link": {
+          "type": "text",
+          "nullable": true,
+          "label": "Gambar Tambahan"
+        },
+        "brand": {
+          "type": "text",
+          "nullable": true,
+          "label": "Brand"
+        },
+        "item_group_id": {
+          "type": "text",
+          "nullable": true,
+          "label": "Item Group ID"
+        },
+        "color": {
+          "type": "text",
+          "nullable": true,
+          "label": "Warna"
+        },
+        "size": {
+          "type": "text",
+          "nullable": true,
+          "label": "Ukuran"
+        },
+        "product_type": {
+          "type": "text",
+          "nullable": true,
+          "label": "Kategori Produk"
+        },
+        "quantity_to_sell_on_facebook": {
+          "type": "integer",
+          "default": 57,
+          "label": "Jumlah Facebook"
+        }
+      }
+    }
+  },
+  "pages": [
+    {
+      "id": "products",
+      "name": "Products",
+      "route": "/products",
+      "layout": "main",
+      "components": [
+        {
+          "id": "header",
+          "type": "header",
+          "props": {
+            "title": "Hypebrand",
+            "subtitle": "Product Management",
+            "show_profile": true
+          }
+        },
+        {
+          "id": "product_summary",
+          "type": "stats_grid",
+          "source": "product_stats",
+          "items": [
+            {
+              "label": "Total Produk",
+              "value": "total_products",
+              "icon": "package"
+            },
+            {
+              "label": "Tersedia",
+              "value": "in_stock",
+              "icon": "check-circle"
+            },
+            {
+              "label": "Stok Habis",
+              "value": "out_of_stock",
+              "icon": "alert-circle"
+            }
+          ]
+        },
+        {
+          "id": "product_search",
+          "type": "search_input",
+          "props": {
+            "placeholder": "Cari nama produk...",
+            "search_fields": [
+              "title",
+              "brand",
+              "product_type"
+            ]
+          },
+          "binding": "filters.search"
+        },
+        {
+          "id": "product_filters",
+          "type": "filter_tabs",
+          "binding": "filters.availability",
+          "props": {
+            "options": [
+              {
+                "label": "Semua",
+                "value": "all"
+              },
+              {
+                "label": "Tersedia",
+                "value": "in_stock"
+              },
+              {
+                "label": "Habis",
+                "value": "out_of_stock"
+              },
+              {
+                "label": "Pre-order",
+                "value": "preorder"
+              }
+            ]
+          }
+        },
+        {
+          "id": "add_product",
+          "type": "button",
+          "props": {
+            "label": "Tambah Produk",
+            "icon": "plus",
+            "variant": "primary"
+          },
+          "action": "open_create_product"
+        },
+        {
+          "id": "product_list",
+          "type": "product_list",
+          "source": "hypebrand_produk",
+          "props": {
+            "image_field": "image_link",
+            "title_field": "title",
+            "price_field": "price",
+            "sale_price_field": "sale_price",
+            "stock_field": "availability",
+            "brand_field": "brand",
+            "empty_message": "Belum ada produk."
+          },
+          "actions": [
+            "view_product",
+            "edit_product",
+            "delete_product"
+          ]
+        },
+        {
+          "id": "bottom_navigation",
+          "type": "bottom_navigation",
+          "items": [
+            {
+              "label": "Produk",
+              "icon": "package",
+              "route": "/products"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "product-detail",
+      "name": "Product Detail",
+      "route": "/products/:id",
+      "layout": "main",
+      "data_source": {
+        "provider": "supabase",
+        "schema": "public",
+        "table": "hypebrand_produk",
+        "operation": "select",
+        "filter": {
+          "field": "id",
+          "operator": "eq",
+          "value": "{{route.params.id}}"
+        },
+        "single": true
+      },
+      "components": [
+        {
+          "id": "detail_header",
+          "type": "header",
+          "props": {
+            "title": "Detail Produk",
+            "back_button": true
+          }
+        },
+        {
+          "id": "product_gallery",
+          "type": "image_gallery",
+          "props": {
+            "primary_image": "{{product.image_link}}",
+            "additional_images": "{{product.additional_image_link}}"
+          }
+        },
+        {
+          "id": "product_information",
+          "type": "product_information",
+          "fields": [
+            {
+              "label": "Nama Produk",
+              "value": "{{product.title}}"
+            },
+            {
+              "label": "Brand",
+              "value": "{{product.brand}}"
+            },
+            {
+              "label": "Harga Normal",
+              "value": "{{product.price}}",
+              "format": "currency_IDR"
+            },
+            {
+              "label": "Harga Promo",
+              "value": "{{product.sale_price}}",
+              "format": "currency_IDR"
+            },
+            {
+              "label": "Deskripsi",
+              "value": "{{product.description}}"
+            },
+            {
+              "label": "Kategori",
+              "value": "{{product.product_type}}"
+            },
+            {
+              "label": "Warna",
+              "value": "{{product.color}}"
+            },
+            {
+              "label": "Ukuran",
+              "value": "{{product.size}}"
+            },
+            {
+              "label": "Kondisi",
+              "value": "{{product.condition}}"
+            },
+            {
+              "label": "Ketersediaan",
+              "value": "{{product.availability}}"
+            },
+            {
+              "label": "Facebook Quantity",
+              "value": "{{product.quantity_to_sell_on_facebook}}"
+            },
+            {
+              "label": "Item Group ID",
+              "value": "{{product.item_group_id}}"
+            },
+            {
+              "label": "WhatsApp URL",
+              "value": "{{product.link}}"
+            }
+          ]
+        },
+        {
+          "id": "detail_actions",
+          "type": "action_group",
+          "actions": [
+            {
+              "label": "Edit Produk",
+              "icon": "edit",
+              "variant": "primary",
+              "action": "navigate",
+              "route": "/products/{{product.id}}/edit"
+            },
+            {
+              "label": "Hapus Produk",
+              "icon": "trash",
+              "variant": "danger",
+              "action": "delete",
+              "source": "hypebrand_produk",
+              "lookup": "id",
+              "confirmation": true,
+              "success_route": "/products"
+            }
+          ]
+        }
+      ],
+      "states": {
+        "loading": "Memuat detail produk...",
+        "not_found": "Produk tidak ditemukan.",
+        "error": "Gagal memuat detail produk."
+      }
+    },
+    {
+      "id": "product-edit",
+      "name": "Product Edit",
+      "route": "/products/:id/edit",
+      "layout": "form",
+      "data_source": {
+        "provider": "supabase",
+        "schema": "public",
+        "table": "hypebrand_produk",
+        "operation": "select",
+        "filter": {
+          "field": "id",
+          "operator": "eq",
+          "value": "{{route.params.id}}"
+        },
+        "single": true
+      },
+      "components": [
+        {
+          "id": "edit_header",
+          "type": "header",
+          "props": {
+            "title": "Edit Produk",
+            "back_button": true
+          }
+        },
+        {
+          "id": "product_edit_form",
+          "type": "form",
+          "binding": "product",
+          "props": {
+            "submit_label": "Simpan Perubahan",
+            "cancel_label": "Batal",
+            "loading_label": "Menyimpan..."
+          },
+          "fields": [
+            {
+              "name": "title",
+              "label": "Nama Produk",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "description",
+              "label": "Deskripsi Produk",
+              "type": "textarea"
+            },
+            {
+              "name": "brand",
+              "label": "Brand",
+              "type": "text"
+            },
+            {
+              "name": "product_type",
+              "label": "Kategori Produk",
+              "type": "text"
+            },
+            {
+              "name": "price",
+              "label": "Harga Normal",
+              "type": "number",
+              "min": 0
+            },
+            {
+              "name": "sale_price",
+              "label": "Harga Promo",
+              "type": "number",
+              "min": 0
+            },
+            {
+              "name": "availability",
+              "label": "Ketersediaan",
+              "type": "select",
+              "options": [
+                {
+                  "label": "Tersedia",
+                  "value": "in_stock"
+                },
+                {
+                  "label": "Habis",
+                  "value": "out_of_stock"
+                },
+                {
+                  "label": "Pre-order",
+                  "value": "preorder"
+                }
+              ]
+            },
+            {
+              "name": "condition",
+              "label": "Kondisi",
+              "type": "select",
+              "options": [
+                {
+                  "label": "Baru",
+                  "value": "new"
+                },
+                {
+                  "label": "Refurbished",
+                  "value": "refurbished"
+                },
+                {
+                  "label": "Bekas",
+                  "value": "used"
+                }
+              ]
+            },
+            {
+              "name": "image_link",
+              "label": "URL Gambar Utama",
+              "type": "url"
+            },
+            {
+              "name": "additional_image_link",
+              "label": "URL Gambar Tambahan",
+              "type": "url"
+            },
+            {
+              "name": "color",
+              "label": "Warna",
+              "type": "text"
+            },
+            {
+              "name": "size",
+              "label": "Ukuran",
+              "type": "text"
+            },
+            {
+              "name": "item_group_id",
+              "label": "Item Group ID",
+              "type": "text"
+            },
+            {
+              "name": "link",
+              "label": "WhatsApp URL",
+              "type": "url"
+            },
+            {
+              "name": "quantity_to_sell_on_facebook",
+              "label": "Jumlah untuk Facebook",
+              "type": "number",
+              "min": 0,
+              "step": 1
+            }
+          ]
+        }
+      ],
+      "actions": {
+        "submit": {
+          "type": "supabase_update",
+          "schema": "public",
+          "table": "hypebrand_produk",
+          "match": {
+            "id": "{{route.params.id}}"
+          },
+          "payload": "{{form.values}}",
+          "success": {
+            "message": "Produk berhasil diperbarui.",
+            "navigate": "/products/{{route.params.id}"
+          },
+          "error": {
+            "message": "Gagal memperbarui produk."
+          }
+        },
+        "cancel": {
+          "type": "navigate",
+          "route": "/products/{{route.params.id}}"
+        }
+      },
+      "states": {
+        "loading": "Memuat data produk...",
+        "saving": "Menyimpan perubahan...",
+        "success": "Produk berhasil diperbarui.",
+        "not_found": "Produk tidak ditemukan.",
+        "error": "Terjadi kesalahan saat memperbarui produk."
+      }
+    }
+  ],
+  "forms": {
+    "create_product": {
+      "title": "Tambah Produk",
+      "source": "hypebrand_produk",
+      "submit_action": "insert",
+      "fields": [
+        "title",
+        "description",
+        "availability",
+        "condition",
+        "price",
+        "sale_price",
+        "link",
+        "image_link",
+        "additional_image_link",
+        "brand",
+        "item_group_id",
+        "color",
+        "size",
+        "product_type",
+        "quantity_to_sell_on_facebook"
+      ]
+    }
+  },
+  "actions": {
+    "open_create_product": {
+      "type": "open_form",
+      "form": "create_product"
+    },
+    "view_product": {
+      "type": "navigate",
+      "route": "/products/{{item.id}}"
+    },
+    "edit_product": {
+      "type": "navigate",
+      "route": "/products/{{item.id}}/edit"
+    },
+    "delete_product": {
+      "type": "delete",
+      "source": "hypebrand_produk",
+      "lookup": "id",
+      "confirmation": true,
+      "success_route": "/products"
+    }
+  },
+  "data_sources": {
+    "product_stats": {
+      "source": "hypebrand_produk",
+      "aggregations": {
+        "total_products": "count(id)",
+        "in_stock": "count(availability = 'in_stock')",
+        "out_of_stock": "count(availability = 'out_of_stock')"
+      }
+    }
+  },
+  "status_config": {
+    "availability": {
+      "in_stock": {
+        "label": "Tersedia",
+        "color": "success"
+      },
+      "out_of_stock": {
+        "label": "Habis",
+        "color": "danger"
+      },
+      "preorder": {
+        "label": "Pre-order",
+        "color": "warning"
+      }
+    },
+    "condition": {
+      "new": "Baru",
+      "refurbished": "Refurbished",
+      "used": "Bekas"
+    }
+  },
+  "security": {
+    "authentication_required": true,
+    "provider": "supabase_auth",
+    "row_level_security": true,
+    "service_role_key_exposure": false,
+    "validate_user_permissions": true
+  },
+  "navigation": {
+    "initial_route": "/products",
+    "routes": [
+      {
+        "page": "products",
+        "path": "/products"
+      },
+      {
+        "page": "product-detail",
+        "path": "/products/:id"
+      },
+      {
+        "page": "product-edit",
+        "path": "/products/:id/edit"
+      }
+    ]
+  }
+}
