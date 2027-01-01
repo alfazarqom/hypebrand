@@ -60,7 +60,7 @@ input,textarea,select{width:100%;min-width:0;border:1px solid #d8dee8;border-rad
 </div>
 <script>
 (()=>{"use strict";
-const SUPABASE_CONFIG=window.HYPEBRAND_CONFIG||{supabaseUrl:"https://mvwflakurihhakdrlteg.supabase.co",supabasePublishedKey:"sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd"};
+const SUPABASE_CONFIG=Object.assign({supabaseUrl:"https://mvwflakurihhakdrlteg.supabase.co",supabasePublishedKey:"sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd"},window.HYPEBRAND_CONFIG||{});
 const SUPABASE_URL=SUPABASE_CONFIG.supabaseUrl;
 const SUPABASE_KEY=SUPABASE_CONFIG.supabasePublishedKey;
 const TABLE="hypebrand_produk",PAGE_SIZE=20;
@@ -161,8 +161,8 @@ async function saveInlineGroup(event,group,keys){
  event.preventDefault();const form=event.currentTarget,payload={};keys.forEach(key=>{const control=form.elements.namedItem(key);const raw=String(control.value||"").trim();payload[key]=raw===""?null:(columns.find(c=>c[0]===key)?.[2]==="number"?Number(raw):raw);});
  const changed=Object.fromEntries(Object.entries(payload).filter(([key,value])=>String(value??"")!==String(group.rows[0][key]??"")));
  if(!Object.keys(changed).length){alert("Tidak ada perubahan.");return;}
- const filter=group.groupId?"item_group_id=eq."+encodeURIComponent(group.groupId):"id=eq."+encodeURIComponent(group.rows[0].id);
- try{await request(endpoint()+"?"+filter,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(changed)});await load();navigate("#/products/"+encodeURIComponent(group.groupId||group.rows[0].id));}
+ const filter=group.groupId?"item_group_id=eq."+encodeURIComponent(group.groupId):"id=eq."+encodeURIComponent(group.rows[0].id),nextGroupId=String(payload.item_group_id||"").trim()||group.rows[0].id;
+ try{await request(endpoint()+"?"+filter,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(changed)});await load();navigate("#/products/"+encodeURIComponent(nextGroupId));}
  catch(error){alert("Gagal menyimpan Group: "+error.message);}
 }
 async function saveInlineAddVariant(event,group){
