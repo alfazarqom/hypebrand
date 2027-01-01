@@ -71,13 +71,9 @@ const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt
 function parseRoute(hash){
  const raw=String(hash||"").replace(/^#/,""),qIndex=raw.indexOf("?"),path=(qIndex<0?raw:raw.slice(0,qIndex))||"/products",params=new URLSearchParams(qIndex<0?"":raw.slice(qIndex+1));
  if(path==="/products")return{page:"products"};
- if(path==="/products/add")return{page:"add",groupId:params.get("item_group_id")||""};
  if(path==="/group")return{page:"group",id:params.get("id")||""};
- if(path==="/group/edit")return{page:"edit-group",id:params.get("id")||""};
- if(path==="/variant/edit")return{page:"edit-variant",id:params.get("id")||""};
  return{page:"not-found",path};
-}
-function navigate(path){location.hash=path;}
+}function navigate(path){location.hash=path;}
 async function request(url,options={}){const response=await fetch(url,{...options,headers:headers(options.headers)});if(!response.ok){let message="HTTP "+response.status;try{const body=await response.json();message=body.message||body.details||body.hint||message;}catch{}throw Error(message);}if(response.status===204)return null;return response.json();}
 async function fetchAll(){let all=[],start=0;while(true){const end=start+999,response=await fetch(endpoint()+"?select=*&order=id.asc",{headers:headers({Range:start+"-"+end,"Prefer":"count=exact"})});if(!response.ok)throw Error("HTTP "+response.status);const batch=await response.json();all=all.concat(batch);if(batch.length<1000)break;start+=1000;}return all;}
 function buildGroups(){const map=new Map();state.rows.forEach(row=>{const key=row.item_group_id&&String(row.item_group_id).trim()?"group:"+String(row.item_group_id):"single:"+String(row.id);if(!map.has(key))map.set(key,{key,groupId:row.item_group_id||null,rows:[]});map.get(key).rows.push(row);});state.groups=[...map.values()];}
@@ -123,16 +119,52 @@ function renderProductsPreservingFocus(position){renderProducts();const input=$(
 function infoGrid(row,keys){return'<div class="panel info-grid">'+keys.map(([key,label])=>'<div class="info-item"><span>'+esc(label)+'</span><strong>'+esc(row[key]??"—")+'</strong></div>').join("")+"</div>";}
 function renderGroupDetail(route){
  const group=groupForId(route.id);if(!route.id||!group){renderNotFound("Group tidak ditemukan","Group ID tidak valid atau data belum tersedia.");return;}
- const first=group.rows[0];
- out.innerHTML=heading("Group Detail",first.title||"Informasi group")+
- '<section class="section"><div class="section-heading"><h3>Group Overview</h3></div>'+infoGrid(first,[["item_group_id","Group ID"],["title","Product Title"],["brand","Brand"],["product_type","Category"]])+'</section>'+
- '<section class="section"><div class="section-heading"><h3>Product Information</h3></div>'+infoGrid(first,[["description","Description"],["availability","Availability"],["condition","Condition"],["link","Product Link"],["image_link","Image Link"]])+'</section>'+
- '<section class="section"><div class="section-heading"><div><h3>Variant Summary</h3><p>'+group.rows.length+' variants dalam group ini</p></div></div>'+infoGrid({count:group.rows.length,colors:new Set(group.rows.map(row=>row.color).filter(Boolean)).size,sizes:new Set(group.rows.map(row=>row.size).filter(Boolean)).size},[["count","Total Variants"],["colors","Colors"],["sizes","Sizes"]])+'</section>'+
- '<section class="section"><div class="section-heading"><h3>Variant List</h3></div><div class="variant-list" id="variantList"></div></section>';
- const list=$("variantList");group.rows.forEach(row=>{const card=el("article","variant-card"),title=el("h4","",((row.color||"Warna —")+" · "+(row.size||"Ukuran —")));card.append(title);const grid=el("div","variant-grid");[["Product ID",row.id],["Price",row.sale_price||row.price],["Stock",row.quantity_to_sell_on_facebook],["Availability",row.availability],["Product Type",row.product_type]].forEach(([label,value])=>{const item=el("div","",label);item.append(el("strong","",value??"—"));grid.append(item);});card.append(grid);const actions=el("div","variant-actions");actions.append(button("Edit Variant","secondary",()=>navigate("#/variant/edit?id="+encodeURIComponent(row.id))),button("Delete Variant","danger",()=>deleteVariant(row)));card.append(actions);list.append(card);});
-
+ const first=group.rows[0],groupFields=["title","description","availability","condition","price","sale_price","link","image_link","brand","product_type"];
+ const groupMarkup=groupFields.map(key=>{const col=columns.find(c=>c[0]===key),value=first[key]??"",tag=col[2]==="textarea"?"textarea":"input";return '<label class="field">'+esc(col[1])+(tag==="textarea"?'<textarea name="'+key+'">'+esc(value)+'</textarea>':'<input name="'+key+'" type="'+col[2]+'" value="'+esc(value)+'"'+(col[2]==="number"?' step="any"':"")+'></label>';}).join("");
+ const variantField=(row,key)=>{const col=columns.find(c=>c[0]===key),value=row[key]??"",tag=col[2]==="textarea"?"textarea":"input";return '<label class="field">'+esc(col[1])+(tag==="textarea"?'<textarea name="'+key+'">'+esc(value)+'</textarea>':'<input name="'+key+'" type="'+col[2]+'" value="'+esc(value)+'"'+(col[2]==="number"?' step="any"':"")+'></label>';};
+ out.innerHTML=heading("Group Detail",first.title||"Informasi Group")+
+ '<section class="section"><div class="section-heading"><h3>Group Information</h3><span class="meta">Edit langsung</span></div><form id="groupInlineForm" class="form-panel"><div class="form-grid">'+groupMarkup+'</div><div class="variant-actions" style="margin-top:12px"><button class="primary" type="submit">Simpan Group</button></div></form></section>'+
+ '<section class="section"><div class="section-heading"><div><h3>Color</h3><p>Nilai Color per Variant, disimpan terpisah.</p></div></div><div class="variant-list" id="colorList"></div></section>'+
+ '<section class="section"><div class="section-heading"><div><h3>Size</h3><p>Nilai Size per Variant, disimpan terpisah.</p></div></div><div class="variant-list" id="sizeList"></div></section>'+
+ '<section class="section"><div class="section-heading"><div><h3>Variant List</h3><p>'+group.rows.length+' variants · edit gambar dan atribut langsung di sini.</p></div></div><div class="variant-list" id="variantList"></div></section>'+
+ '<section class="section" id="addVariantSection" hidden><div class="section-heading"><h3>Tambah Variant</h3></div><form id="addVariantForm" class="form-panel"><div class="form-grid">'+
+ '<label class="field">Product ID<input name="id" required></label>'+variantField({},"title")+variantField({},"description")+variantField({},"price")+variantField({},"sale_price")+variantField({},"availability")+variantField({},"condition")+variantField({},"link")+variantField({},"image_link")+variantField({},"additional_image_link")+variantField({},"brand")+variantField({},"color")+variantField({},"size")+variantField({},"product_type")+variantField({},"quantity_to_sell_on_facebook")+
+ '</div><div class="variant-actions" style="margin-top:12px"><button class="primary" type="submit">Simpan Variant</button><button class="secondary" type="button" id="cancelAddVariant">Batal</button></div></form></section>';
+ function fieldList(hostId,key,label){
+  const host=$(hostId);group.rows.forEach(row=>{const form=el("form","variant-card");form.innerHTML='<h4>'+esc(row.title||("Product "+row.id))+'</h4><div class="meta">Product ID: '+esc(row.id)+'</div>'+variantField(row,key)+'<div class="variant-actions"><button class="primary" type="submit">Simpan '+label+'</button></div>';form.addEventListener("submit",event=>saveInlineVariant(event,row,[key]));host.append(form);});
+ }
+ fieldList("colorList","color","Color");fieldList("sizeList","size","Size");
+ const list=$("variantList");
+ group.rows.forEach(row=>{
+  const form=el("form","variant-card");form.innerHTML='<h4>'+esc((row.color||"Warna —")+" · "+(row.size||"Ukuran —"))+'</h4><div class="meta">Product ID: '+esc(row.id)+'</div><div class="form-grid">'+["image_link","additional_image_link","title","description","availability","condition","price","sale_price","link","brand","product_type","quantity_to_sell_on_facebook"].map(key=>variantField(row,key)).join("")+'</div><div class="variant-actions"><button class="primary" type="submit">Simpan Perubahan</button><button class="danger" type="button" data-delete>Hapus Variant</button></div>';
+  form.addEventListener("submit",event=>saveInlineVariant(event,row,["image_link","additional_image_link","title","description","availability","condition","price","sale_price","link","brand","product_type","quantity_to_sell_on_facebook"]));
+  form.querySelector("[data-delete]").addEventListener("click",()=>deleteVariant(row));list.append(form);
+ });
+ $("groupInlineForm").addEventListener("submit",event=>saveInlineGroup(event,group,groupFields));
+ $("addVariantForm").addEventListener("submit",event=>saveInlineAddVariant(event,group));
+ $("cancelAddVariant").addEventListener("click",()=>{$("addVariantSection").hidden=true;});
 }
-function fieldMarkup(item,mode,groupId){
+async function saveInlineVariant(event,row,keys){
+ event.preventDefault();const form=event.currentTarget,payload={};keys.forEach(key=>{const control=form.elements.namedItem(key);if(!control)return;const raw=String(control.value||"").trim();payload[key]=raw===""?null:(columns.find(c=>c[0]===key)?.[2]==="number"?Number(raw):raw);});
+ const changed=Object.fromEntries(Object.entries(payload).filter(([key,value])=>String(value??"")!==String(row[key]??"")));
+ if(!Object.keys(changed).length){showStatus("Tidak ada perubahan.");return;}
+ try{await request(endpoint()+"?id=eq."+encodeURIComponent(row.id),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(changed)});await load();navigate("#/group?id="+encodeURIComponent(row.item_group_id||row.id));}
+ catch(error){alert("Gagal menyimpan variant: "+error.message);}
+}
+async function saveInlineGroup(event,group,keys){
+ event.preventDefault();const form=event.currentTarget,payload={};keys.forEach(key=>{const control=form.elements.namedItem(key);const raw=String(control.value||"").trim();payload[key]=raw===""?null:(columns.find(c=>c[0]===key)?.[2]==="number"?Number(raw):raw);});
+ const changed=Object.fromEntries(Object.entries(payload).filter(([key,value])=>String(value??"")!==String(group.rows[0][key]??"")));
+ if(!Object.keys(changed).length){alert("Tidak ada perubahan.");return;}
+ const filter=group.groupId?"item_group_id=eq."+encodeURIComponent(group.groupId):"id=eq."+encodeURIComponent(group.rows[0].id);
+ try{await request(endpoint()+"?"+filter,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(changed)});await load();navigate("#/group?id="+encodeURIComponent(group.groupId||group.rows[0].id));}
+ catch(error){alert("Gagal menyimpan Group: "+error.message);}
+}
+async function saveInlineAddVariant(event,group){
+ event.preventDefault();const form=event.currentTarget,payload={};columns.forEach(([key,,type])=>{const control=form.elements.namedItem(key);if(!control)return;const raw=String(control.value||"").trim();payload[key]=raw===""?null:(type==="number"?Number(raw):raw);});
+ payload.item_group_id=group.groupId||null;
+ try{await request(endpoint(),{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify(payload)});await load();navigate("#/group?id="+encodeURIComponent(group.groupId||payload.id));}
+ catch(error){alert("Gagal menambahkan Variant: "+error.message);}
+}function fieldMarkup(item,mode,groupId){
  const excluded=mode==="edit-group"?new Set(["id","item_group_id","color","size","quantity_to_sell_on_facebook"]):new Set();
  return columns.filter(([key])=>!excluded.has(key)).map(([key,label,type])=>{
   const value=item[key]??(key==="item_group_id"&&groupId?groupId:""),required=key==="id"&&mode==="add",readonly=key==="id"&&mode!=="add",tag=type==="textarea"?"textarea":"input";
@@ -156,43 +188,19 @@ function renderNotFound(title="Halaman tidak ditemukan",message="Route yang dimi
  $("goProductsBtn").addEventListener("click",()=>navigate("#/products"));
 }
 function renderBottomAction(route){
- const host=$("bottomAction"),content=$("bottomActionContent");content.replaceChildren();host.hidden=false;
+ const host=$("bottomAction"),content=$("bottomActionContent");content.replaceChildren();content.classList.remove("group-actions");host.hidden=false;
  const invalid=!!out.querySelector(".error-page");
- if(route.page==="products"){
-  content.append(button("＋ Tambah Produk","primary",()=>navigate("#/products/add")));
- }else if(route.page==="group"&&!invalid){
-  const group=groupForId(route.id);
-  if(group){
-   content.classList.add("group-actions");
-   if(group.groupId)content.append(button("Edit Group","secondary",()=>navigate("#/group/edit?id="+encodeURIComponent(group.groupId))));
-   content.append(button("Hapus Group","danger",()=>deleteGroup(group)));
-   content.append(button("＋ Tambah Variant","primary",()=>navigate("#/products/add?item_group_id="+encodeURIComponent(group.groupId||""))));
-  }else content.append(button("Kembali ke Products","primary",()=>navigate("#/products")));
- }else if(["add","edit-group","edit-variant"].includes(route.page)&&$("productEditorForm")){
-  const cancel=button("Batal","secondary",()=>{
-   if(route.page==="edit-group")navigate("#/group?id="+encodeURIComponent(route.id));
-   else if(route.page==="edit-variant"){const row=state.rows.find(item=>String(item.id)===String(route.id));navigate("#/group?id="+encodeURIComponent(row?.item_group_id||row?.id||""));}
-   else navigate("#/products");
-  });
-  const save=el("button","primary","Simpan");save.type="submit";save.id="submitFormBtn";save.setAttribute("form","productEditorForm");content.append(cancel,save);
- }else{
-  content.append(button("Kembali ke Products","primary",()=>navigate("#/products")));
- }
-}
-function renderRoute(){
- const route=parseRoute(location.hash);state.route=route;
- const back=$("backBtn"),subtitle=$("headerSubtitle");
- back.hidden=route.page==="products";
- const labels={products:"Product management",group:"Group details",add:"Create product", "edit-group":"Edit product group","edit-variant":"Edit product variant","not-found":"Page not found"};
- subtitle.textContent=labels[route.page]||"Product management";
- if(route.page==="products")renderProducts();
- else if(route.page==="group")renderGroupDetail(route);
- else if(route.page==="add"||route.page==="edit-group"||route.page==="edit-variant")renderProductForm(route);
- else renderNotFound();
- renderBottomAction(route);
- $("mainContent").scrollTop=0;
-}
-async function load(){
+ if(route.page==="products"){content.append(button("Muat Ulang","primary",load));}
+ else if(route.page==="group"&&!invalid){
+  const group=groupForId(route.id);if(group){content.classList.add("group-actions");content.append(button("Hapus Group","danger",()=>deleteGroup(group)),button("＋ Tambah Variant","primary",()=>{$("addVariantSection").hidden=false;$("addVariantSection").scrollIntoView({behavior:"smooth",block:"start"});}));}
+  else content.append(button("Kembali","primary",()=>navigate("#/products")));
+ }else content.append(button("Kembali ke Products","primary",()=>navigate("#/products")));
+}function renderRoute(){
+ const route=parseRoute(location.hash);state.route=route;const back=$("backBtn"),subtitle=$("headerSubtitle");
+ back.hidden=route.page==="products";subtitle.textContent=route.page==="group"?"Group details":"Product management";
+ if(route.page==="products")renderProducts();else if(route.page==="group")renderGroupDetail(route);else renderNotFound();
+ renderBottomAction(route);$("mainContent").scrollTop=0;
+}async function load(){
  try{state.rows=await fetchAll();buildGroups();renderRoute();}
  catch(error){$("bottomAction").hidden=true;out.innerHTML='<div class="notice">Gagal memuat data: '+esc(error.message)+'</div><button class="secondary" id="retryBtn">Coba lagi</button>';$("retryBtn").addEventListener("click",load);}
 }
