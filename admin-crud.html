@@ -35,7 +35,7 @@ input,textarea,select{width:100%;min-width:0;border:1px solid #d8dee8;border-rad
 .panel{padding:13px}.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.info-item{min-width:0}.info-item span{display:block;font-size:10px;color:#64748b;margin-bottom:4px}.info-item strong{display:block;font-size:12px;overflow-wrap:anywhere;line-height:1.45}
 .variant-list{display:grid;grid-template-columns:1fr;gap:9px}.variant-card{padding:12px;display:grid;gap:9px}.variant-card h4{font-size:13px;margin:0}.variant-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.variant-grid div{min-width:0;font-size:11px;color:#64748b;overflow-wrap:anywhere}.variant-grid strong{display:block;color:#172033;font-size:12px;margin-top:3px}.variant-actions{display:flex;gap:7px;flex-wrap:wrap}.variant-actions button{min-height:40px;font-size:11px}
 .action-row{display:flex;gap:8px;flex-wrap:wrap}.action-row button{flex:1;min-width:110px}
-.form-panel{padding:14px}.form-grid{display:grid;grid-template-columns:1fr;gap:12px}.field{display:block;min-width:0;font-size:12px;font-weight:650;color:#475569}.field input,.field textarea{display:block;margin-top:6px;font-weight:400}.field.full{grid-column:1/-1}.bottom-action{position:fixed;z-index:10;left:0;right:0;bottom:0;padding:10px max(14px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e2e7ee;box-shadow:0 -5px 18px #0f172a0d}.bottom-action[hidden]{display:none}.bottom-action-inner{width:min(100%,1120px);margin:0 auto;display:flex;justify-content:flex-end;gap:8px}.bottom-action-inner button{min-width:112px}.bottom-action-inner .primary{min-width:140px}
+.form-panel{padding:14px}.form-grid{display:grid;grid-template-columns:1fr;gap:12px}.field{display:block;min-width:0;font-size:12px;font-weight:650;color:#475569}.field input,.field textarea{display:block;margin-top:6px;font-weight:400}.field.full{grid-column:1/-1}.bottom-action{position:fixed;z-index:10;left:0;right:0;bottom:0;padding:10px max(14px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e2e7ee;box-shadow:0 -5px 18px #0f172a0d}.bottom-action[hidden]{display:none}.bottom-action-inner{width:min(100%,1120px);margin:0 auto;display:flex;justify-content:flex-end;gap:8px}.bottom-action-inner button{min-width:112px}.bottom-action-inner .primary{min-width:140px}.bottom-action-inner.group-actions button{flex:1;min-width:0}.bottom-action-inner.group-actions .primary{min-width:0}
 .reference-box{background:#f8fafc;border:1px solid #e2e7ee;border-radius:11px;padding:11px;font-size:11px;color:#64748b;overflow-wrap:anywhere}
 .error-page{min-height:45vh;display:grid;place-content:center;text-align:center;gap:10px}.error-page .error-icon{font-size:34px}.error-page h2{font-size:19px;margin:0}.error-page p{font-size:13px;color:#64748b;margin:0 0 8px}
 @media(min-width:600px){
@@ -123,16 +123,14 @@ function renderProductsPreservingFocus(position){renderProducts();const input=$(
 function infoGrid(row,keys){return'<div class="panel info-grid">'+keys.map(([key,label])=>'<div class="info-item"><span>'+esc(label)+'</span><strong>'+esc(row[key]??"—")+'</strong></div>').join("")+"</div>";}
 function renderGroupDetail(route){
  const group=groupForId(route.id);if(!route.id||!group){renderNotFound("Group tidak ditemukan","Group ID tidak valid atau data belum tersedia.");return;}
- const first=group.rows[0],actions='<div class="action-row">' +(group.groupId?'<button class="secondary" id="editGroupBtn">Edit Group</button>':"")+'<button class="danger" id="deleteGroupBtn">Hapus Group</button></div>';
+ const first=group.rows[0];
  out.innerHTML=heading("Group Detail",first.title||"Informasi group")+
  '<section class="section"><div class="section-heading"><h3>Group Overview</h3></div>'+infoGrid(first,[["item_group_id","Group ID"],["title","Product Title"],["brand","Brand"],["product_type","Category"]])+'</section>'+
  '<section class="section"><div class="section-heading"><h3>Product Information</h3></div>'+infoGrid(first,[["description","Description"],["availability","Availability"],["condition","Condition"],["link","Product Link"],["image_link","Image Link"]])+'</section>'+
  '<section class="section"><div class="section-heading"><div><h3>Variant Summary</h3><p>'+group.rows.length+' variants dalam group ini</p></div></div>'+infoGrid({count:group.rows.length,colors:new Set(group.rows.map(row=>row.color).filter(Boolean)).size,sizes:new Set(group.rows.map(row=>row.size).filter(Boolean)).size},[["count","Total Variants"],["colors","Colors"],["sizes","Sizes"]])+'</section>'+
- '<section class="section"><div class="section-heading"><h3>Variant List</h3></div><div class="variant-list" id="variantList"></div></section>'+
- '<section class="section"><div class="section-heading"><h3>Group Actions</h3></div>'+actions+'</section>';
+ '<section class="section"><div class="section-heading"><h3>Variant List</h3></div><div class="variant-list" id="variantList"></div></section>';
  const list=$("variantList");group.rows.forEach(row=>{const card=el("article","variant-card"),title=el("h4","",((row.color||"Warna —")+" · "+(row.size||"Ukuran —")));card.append(title);const grid=el("div","variant-grid");[["Product ID",row.id],["Price",row.sale_price||row.price],["Stock",row.quantity_to_sell_on_facebook],["Availability",row.availability],["Product Type",row.product_type]].forEach(([label,value])=>{const item=el("div","",label);item.append(el("strong","",value??"—"));grid.append(item);});card.append(grid);const actions=el("div","variant-actions");actions.append(button("Edit Variant","secondary",()=>navigate("#/variant/edit?id="+encodeURIComponent(row.id))),button("Delete Variant","danger",()=>deleteVariant(row)));card.append(actions);list.append(card);});
- if(group.groupId)$("editGroupBtn").addEventListener("click",()=>navigate("#/group/edit?id="+encodeURIComponent(group.groupId)));
- $("deleteGroupBtn").addEventListener("click",()=>deleteGroup(group));
+
 }
 function fieldMarkup(item,mode,groupId){
  const excluded=mode==="edit-group"?new Set(["id","item_group_id","color","size","quantity_to_sell_on_facebook"]):new Set();
@@ -164,8 +162,12 @@ function renderBottomAction(route){
   content.append(button("＋ Tambah Produk","primary",()=>navigate("#/products/add")));
  }else if(route.page==="group"&&!invalid){
   const group=groupForId(route.id);
-  if(group)content.append(button("＋ Tambah Variant","primary",()=>navigate("#/products/add?item_group_id="+encodeURIComponent(group.groupId||""))));
-  else content.append(button("Kembali ke Products","primary",()=>navigate("#/products")));
+  if(group){
+   content.classList.add("group-actions");
+   if(group.groupId)content.append(button("Edit Group","secondary",()=>navigate("#/group/edit?id="+encodeURIComponent(group.groupId))));
+   content.append(button("Hapus Group","danger",()=>deleteGroup(group)));
+   content.append(button("＋ Tambah Variant","primary",()=>navigate("#/products/add?item_group_id="+encodeURIComponent(group.groupId||""))));
+  }else content.append(button("Kembali ke Products","primary",()=>navigate("#/products")));
  }else if(["add","edit-group","edit-variant"].includes(route.page)&&$("productEditorForm")){
   const cancel=button("Batal","secondary",()=>{
    if(route.page==="edit-group")navigate("#/group?id="+encodeURIComponent(route.id));
