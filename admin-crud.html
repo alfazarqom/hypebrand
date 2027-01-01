@@ -27,7 +27,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 input,textarea,select{width:100%;min-width:0;border:1px solid #d8dee8;border-radius:10px;padding:11px 12px;background:#fff;color:#172033;outline:none;font-size:16px}input:focus,textarea:focus,select:focus{border-color:#64748b;box-shadow:0 0 0 3px #94a3b833}textarea{min-height:88px;resize:vertical}
 .status{font-size:12px;color:#64748b;padding:8px 2px 10px}.status.error{color:#b91c1c}
 .group-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.group-card,.panel,.variant-card,.form-panel{background:#fff;border:1px solid #e2e7ee;border-radius:14px;overflow:hidden;min-width:0}
-.group-card{display:flex;flex-direction:column}.group-card-main{padding:11px;display:grid;gap:8px;flex:1}.group-title{font-size:13px;line-height:1.4;font-weight:750;overflow-wrap:anywhere}.meta{font-size:11px;color:#64748b;overflow-wrap:anywhere}.chips{display:flex;gap:5px;flex-wrap:wrap}.chip{font-size:10px;background:#f1f5f9;color:#475569;padding:5px 7px;border-radius:99px}
+.group-card{display:flex;flex-direction:column}.group-card-main{padding:11px;display:grid;gap:8px;flex:1}.group-image{width:100%;aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#f8fafc;border:1px solid #edf0f3}.group-image img{display:block;width:100%;height:100%;object-fit:contain}.group-image-placeholder{font-size:11px;color:#94a3b8;text-align:center;padding:8px}.group-title{font-size:13px;line-height:1.4;font-weight:750;overflow-wrap:anywhere}.meta{font-size:11px;color:#64748b;overflow-wrap:anywhere}.chips{display:flex;gap:5px;flex-wrap:wrap}.chip{font-size:10px;background:#f1f5f9;color:#475569;padding:5px 7px;border-radius:99px}
 .card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:auto;padding:0 10px 10px}.card-actions button{font-size:11px;min-height:40px;padding:7px 5px;min-width:0}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;font-size:12px;color:#64748b}.pager-actions{display:flex;gap:6px}.pager button{min-height:40px}
 .empty{background:#fff;border:1px solid #e2e7ee;border-radius:13px;padding:28px 14px;text-align:center;color:#64748b;font-size:13px;grid-column:1/-1}
@@ -87,6 +87,7 @@ function button(label,cls,action){const node=el("button",cls,label);node.type="b
 function heading(title,description,actions=""){return'<div class="page-heading"><div><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p></div>'+actions+"</div>";}
 function showStatus(message,error=false){const node=$("dataStatus");if(node){node.textContent=message;node.className="status"+(error?" error":"");}}
 function groupForId(id){return state.groups.find(group=>String(group.groupId||"")===String(id))||state.groups.find(group=>group.rows.some(row=>String(row.id)===String(id)))||null;}
+function getGroupImageUrl(group){return (group?.rows||[]).map(row=>String(row?.image_link||"").trim()).find(Boolean)||"";}
 function renderProducts(){
  const groups=filteredGroups(),pages=Math.max(1,Math.ceil(groups.length/PAGE_SIZE));state.page=Math.min(state.page,pages-1);
  const options=categories().map(value=>'<option value="'+esc(value)+'"'+(state.category===value?" selected":"")+'>'+esc(value)+'</option>').join("");
@@ -101,7 +102,12 @@ function renderProducts(){
  if(!slice.length){list.append(el("div","empty","Produk tidak ditemukan."));}
  slice.forEach(group=>{
   const first=group.visibleRows[0],colors=new Set(group.rows.map(row=>row.color).filter(Boolean)),sizes=new Set(group.rows.map(row=>row.size).filter(Boolean)),card=el("article","group-card"),main=el("div","group-card-main");
-  main.append(el("div","group-title",first.title||"Tanpa nama"),el("div","meta",group.groupId?"Group ID: "+group.groupId:"Produk individual · tanpa group ID"));
+  const imageUrl=getGroupImageUrl(group),media=el("div","group-image");
+  if(imageUrl){
+   const image=el("img","");image.src=imageUrl;image.alt=(first.title||"Product")+" image";image.loading="lazy";image.decoding="async";
+   image.addEventListener("error",()=>media.replaceChildren(el("span","group-image-placeholder","Gambar tidak tersedia")),{once:true});media.append(image);
+  }else media.append(el("span","group-image-placeholder","Gambar tidak tersedia"));
+  main.append(media,el("div","group-title",first.title||"Tanpa nama"),el("div","meta",group.groupId?"Group ID: "+group.groupId:"Produk individual · tanpa group ID"));
   const chips=el("div","chips");chips.append(el("span","chip",group.rows.length+" variants"),el("span","chip",colors.size+" warna"),el("span","chip",sizes.size+" ukuran"));main.append(chips);card.append(main);
   const actions=el("div","card-actions");actions.append(button("Detail","secondary",()=>navigate("#/group?id="+encodeURIComponent(group.groupId||first.id))));
   if(group.groupId)actions.append(button("Edit group","secondary",()=>navigate("#/group/edit?id="+encodeURIComponent(group.groupId))));
