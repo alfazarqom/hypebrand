@@ -104,7 +104,7 @@ function renderProducts(){
   main.append(el("div","group-title",first.title||"Tanpa nama"),el("div","meta",group.groupId?"Group ID: "+group.groupId:"Produk individual · tanpa group ID"));
   const chips=el("div","chips");chips.append(el("span","chip",group.rows.length+" variants"),el("span","chip",colors.size+" warna"),el("span","chip",sizes.size+" ukuran"));main.append(chips);card.append(main);
   const actions=el("div","card-actions");actions.append(button("Detail","secondary",()=>navigate("#/group?id="+encodeURIComponent(group.groupId||first.id))));
-  actions.append(button("Edit group","secondary",()=>navigate("#/group/edit?id="+encodeURIComponent(group.groupId||""))));
+  if(group.groupId)actions.append(button("Edit group","secondary",()=>navigate("#/group/edit?id="+encodeURIComponent(group.groupId))));
   actions.append(button("＋ Variant","secondary",()=>navigate("#/products/add?item_group_id="+encodeURIComponent(group.groupId||""))));
   actions.append(button("Hapus","danger",()=>deleteGroup(group)));card.append(actions);list.append(card);
  });
@@ -119,15 +119,15 @@ function renderProductsPreservingFocus(position){renderProducts();const input=$(
 function infoGrid(row,keys){return'<div class="panel info-grid">'+keys.map(([key,label])=>'<div class="info-item"><span>'+esc(label)+'</span><strong>'+esc(row[key]??"—")+'</strong></div>').join("")+"</div>";}
 function renderGroupDetail(route){
  const group=groupForId(route.id);if(!route.id||!group){renderNotFound("Group tidak ditemukan","Group ID tidak valid atau data belum tersedia.");return;}
- const first=group.rows[0],actions='<div class="action-row"><button class="secondary" id="editGroupBtn">Edit Group</button><button class="danger" id="deleteGroupBtn">Hapus Group</button></div>';
+ const first=group.rows[0],actions='<div class="action-row">' +(group.groupId?'<button class="secondary" id="editGroupBtn">Edit Group</button>':"")+'<button class="danger" id="deleteGroupBtn">Hapus Group</button></div>';
  out.innerHTML=heading("Group Detail",first.title||"Informasi group")+
  '<section class="section"><div class="section-heading"><h3>Group Overview</h3></div>'+infoGrid(first,[["item_group_id","Group ID"],["title","Product Title"],["brand","Brand"],["product_type","Category"]])+'</section>'+
  '<section class="section"><div class="section-heading"><h3>Product Information</h3></div>'+infoGrid(first,[["description","Description"],["availability","Availability"],["condition","Condition"],["link","Product Link"],["image_link","Image Link"]])+'</section>'+
  '<section class="section"><div class="section-heading"><div><h3>Variant Summary</h3><p>'+group.rows.length+' variants dalam group ini</p></div><button class="primary" id="addVariantBtn">＋ Variant</button></div>'+infoGrid({count:group.rows.length,colors:new Set(group.rows.map(row=>row.color).filter(Boolean)).size,sizes:new Set(group.rows.map(row=>row.size).filter(Boolean)).size},[["count","Total Variants"],["colors","Colors"],["sizes","Sizes"]])+'</section>'+
  '<section class="section"><div class="section-heading"><h3>Variant List</h3></div><div class="variant-list" id="variantList"></div></section>'+
  '<section class="section"><div class="section-heading"><h3>Group Actions</h3></div>'+actions+'</section>';
- const list=$("variantList");group.rows.forEach(row=>{const card=el("article","variant-card"),title=el("h4","",((row.color||"Warna —")+" · "+(row.size||"Ukuran —")));card.append(title);const grid=el("div","variant-grid");[["Product ID",row.id],["SKU",row.id],["Price",row.sale_price||row.price],["Stock",row.quantity_to_sell_on_facebook],["Availability",row.availability],["Product Type",row.product_type]].forEach(([label,value])=>{const item=el("div","",label);item.append(el("strong","",value??"—"));grid.append(item);});card.append(grid);const actions=el("div","variant-actions");actions.append(button("Edit Variant","secondary",()=>navigate("#/variant/edit?id="+encodeURIComponent(row.id))),button("Delete Variant","danger",()=>deleteVariant(row)));card.append(actions);list.append(card);});
- $("editGroupBtn").addEventListener("click",()=>navigate("#/group/edit?id="+encodeURIComponent(group.groupId)));
+ const list=$("variantList");group.rows.forEach(row=>{const card=el("article","variant-card"),title=el("h4","",((row.color||"Warna —")+" · "+(row.size||"Ukuran —")));card.append(title);const grid=el("div","variant-grid");[["Product ID",row.id],["Price",row.sale_price||row.price],["Stock",row.quantity_to_sell_on_facebook],["Availability",row.availability],["Product Type",row.product_type]].forEach(([label,value])=>{const item=el("div","",label);item.append(el("strong","",value??"—"));grid.append(item);});card.append(grid);const actions=el("div","variant-actions");actions.append(button("Edit Variant","secondary",()=>navigate("#/variant/edit?id="+encodeURIComponent(row.id))),button("Delete Variant","danger",()=>deleteVariant(row)));card.append(actions);list.append(card);});
+ if(group.groupId)$("editGroupBtn").addEventListener("click",()=>navigate("#/group/edit?id="+encodeURIComponent(group.groupId)));
  $("deleteGroupBtn").addEventListener("click",()=>deleteGroup(group));
  $("addVariantBtn").addEventListener("click",()=>navigate("#/products/add?item_group_id="+encodeURIComponent(group.groupId||"")));
 }
@@ -135,7 +135,7 @@ function fieldMarkup(item,mode,groupId){
  const excluded=mode==="edit-group"?new Set(["id","item_group_id","color","size","quantity_to_sell_on_facebook"]):new Set();
  return columns.filter(([key])=>!excluded.has(key)).map(([key,label,type])=>{
   const value=item[key]??(key==="item_group_id"&&groupId?groupId:""),required=key==="id"&&mode==="add",readonly=key==="id"&&mode!=="add",tag=type==="textarea"?"textarea":"input";
-  return'<label class="field'+(["description","additional_image_link"].includes(key)?" full":"")+'">'+esc(label)+(tag==="textarea"?'<textarea name="'+key+'"'+(required?" required":"")+'>'+esc(value)+'</textarea>':'<input name="'+key+'" type="'+type+'" value="'+esc(value)+'"'+(type==="number"?' step="any"':"")+(required?" required":"")+(readonly?" readonly":"")+'></label>';
+  return'<label class="field'+(["description","additional_image_link"].includes(key)?" full":"")+'">'+esc(label)+(tag==="textarea"?'<textarea name="'+key+'"'+(required?" required":"")+'>'+esc(value)+'</textarea>':'<input name="'+key+'" type="'+type+'" value="'+esc(value)+'"'+(type==="number"?' step="any"':"")+(required?" required":"")+(readonly?" readonly":"")+'></label>');
  }).join("");
 }
 function renderProductForm(route){
