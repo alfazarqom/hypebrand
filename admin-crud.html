@@ -89,7 +89,7 @@ function groupForId(id){return state.groups.find(group=>String(group.groupId||""
 function getGroupImageUrl(group){return (group?.rows||[]).map(row=>String(row?.image_link||"").trim()).find(Boolean)||"";}
 function renderProducts(){
  const groups=filteredGroups(),pages=Math.max(1,Math.ceil(groups.length/PAGE_SIZE));state.page=Math.min(state.page,pages-1);
- const options=categories().map(value=>'<option value="'+esc(value)+'"'+(state.category===value?" selected":"")+'>'+esc(value)+'</option>').join("");
+ const availabilityOptions=[...new Set(state.rows.map(row=>String(row.availability||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b)).map(value=>'<option value="'+esc(value)+'"'+(state.category===value?" selected":"")+'>'+esc(value)+'</option>').join("");
  out.innerHTML=heading("Product Groups","Kelola katalog produk dan variants.",'<button class="primary" id="addGroupBtn">＋ Tambah Group</button>')+
  '<div class="notice"><strong>Catatan akses:</strong> halaman dan API mengikuti policy CRUD publik. Ini bukan admin login terlindungi; siapa pun yang dapat mengakses API dapat mengubah atau menghapus data.</div>'+
  '<section class="summary-grid"><div class="summary-card"><span>Total Groups</span><strong>'+state.groups.length+'</strong></div><div class="summary-card"><span>Total Products</span><strong>'+state.rows.length+'</strong></div><div class="summary-card"><span>Grouped Products</span><strong>'+state.rows.filter(row=>String(row.item_group_id||"").trim()).length+'</strong></div><div class="summary-card"><span>Standalone</span><strong>'+state.groups.filter(group=>!group.groupId).length+'</strong></div></section>'+
