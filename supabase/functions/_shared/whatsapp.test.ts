@@ -32,4 +32,5 @@ test('builds Meta text and media payloads using normalized recipient IDs', () =>
   assert.deepEqual(textPayload.text, { preview_url: false, body: 'Hello' });
   const imagePayload = buildMetaPayload({ to: '628123456789', type: 'image', image: { link: 'https://example.com/image.jpg', caption: 'Photo' } });
   assert.deepEqual(imagePayload.image, { link: 'https://example.com/image.jpg', caption: 'Photo' });
+  assert.equal(buildMetaPayload({ to: 'bsuid-abc123', type: 'text', text: { body: 'Hello' } }).to, 'bsuid-abc123');
 });
