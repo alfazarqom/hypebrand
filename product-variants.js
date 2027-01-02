@@ -11,7 +11,11 @@
 
   function deriveVariantAttributes(rows){
     const colors=new Map(),sizes=new Map(),conflicts=[],comboKeys=new Set();
-    const addConflict=(type,label,ids)=>conflicts.push({type,label,ids:[...new Set(ids)]});
+    const addConflict=(type,label,ids)=>{
+      let conflict=conflicts.find(item=>item.type===type&&item.label===label);
+      if(!conflict){conflict={type,label,ids:[]};conflicts.push(conflict);}
+      conflict.ids=[...new Set([...conflict.ids,...ids.filter(Boolean).map(String)])];
+    };
     for(const row of rows||[]){
       const color=clean(row.color),size=clean(row.size),colorKey=key(color),sizeKey=key(size);
       if(colorKey){
