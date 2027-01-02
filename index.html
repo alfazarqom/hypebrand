@@ -14,6 +14,8 @@
     button,input{font:inherit}
     button{cursor:pointer}
     .app{width:100%;max-width:500px;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#f7f8fa;position:relative;box-shadow:0 0 24px #00000012}
+    .header-container{flex:0 0 auto;display:flex;flex-direction:column}
+    .bottom-container{flex:0 0 auto;display:flex;flex-direction:column}
     .app-header{height:64px;flex:0 0 64px;background:#075e54;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
     .app-header[hidden]{display:none!important}
     .brand{font-size:18px;font-weight:700;letter-spacing:.2px}.sub-brand{font-size:11px;opacity:.78;margin-top:2px}
@@ -61,15 +63,17 @@
 </head>
 <body>
   <div class="app">
-    <header class="app-header" id="appHeader">
-      <div><div class="brand">HYPEBRAND</div><div class="sub-brand" id="pageSubtitle">WhatsApp Business</div></div>
-      <div class="connection" id="connectionStatus"><span class="dot" id="connectionDot"></span><span id="connectionText">Menghubungkan</span></div>
-    </header>
-    <header id="detailHeader" class="detail-header" hidden>
-      <button id="backButton" class="back" aria-label="Kembali">‹</button>
-      <div id="detailAvatar" class="detail-avatar">?</div>
-      <div class="detail-contact"><div id="detailName" class="detail-name">Kontak</div><div id="detailNumber" class="detail-number"></div></div>
-    </header>
+    <div id="headerContainer" class="header-container">
+      <header class="app-header" id="appHeader">
+        <div><div class="brand">HYPEBRAND</div><div class="sub-brand" id="pageSubtitle">WhatsApp Business</div></div>
+        <div class="connection" id="connectionStatus"><span class="dot" id="connectionDot"></span><span id="connectionText">Menghubungkan</span></div>
+      </header>
+      <header id="detailHeader" class="detail-header" hidden>
+        <button id="backButton" class="back" aria-label="Kembali">‹</button>
+        <div id="detailAvatar" class="detail-avatar">?</div>
+        <div class="detail-contact"><div id="detailName" class="detail-name">Kontak</div><div id="detailNumber" class="detail-number"></div></div>
+      </header>
+    </div>
     <main class="main-content" id="mainContent">
       <section id="listView" class="page active">
         <div class="toolbar">
@@ -92,16 +96,18 @@
         <div class="placeholder-page"><div><strong>Orders</strong>Halaman Orders siap untuk pengembangan berikutnya.</div></div>
       </section>
     </main>
-    <form id="composer" class="composer bottom-action" hidden>
-      <button type="button" id="attachButton" class="attach" aria-label="Lampiran">＋</button>
-      <textarea id="messageInput" class="message-input" rows="1" placeholder="Ketik pesan" aria-label="Pesan"></textarea>
-      <button type="submit" class="send" aria-label="Kirim">➤</button>
-    </form>
-    <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi utama">
-      <button type="button" class="nav-item active" data-page="chat"><span class="nav-icon">☏</span><span>Chat</span></button>
-      <button type="button" class="nav-item" data-page="products"><span class="nav-icon">▦</span><span>Products</span></button>
-      <button type="button" class="nav-item" data-page="orders"><span class="nav-icon">▤</span><span>Orders</span></button>
-    </nav>
+    <div id="bottomContainer" class="bottom-container">
+      <form id="composer" class="composer bottom-action" hidden>
+        <button type="button" id="attachButton" class="attach" aria-label="Lampiran">＋</button>
+        <textarea id="messageInput" class="message-input" rows="1" placeholder="Ketik pesan" aria-label="Pesan"></textarea>
+        <button type="submit" class="send" aria-label="Kirim">➤</button>
+      </form>
+      <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi utama">
+        <button type="button" class="nav-item active" data-page="chat"><span class="nav-icon">☏</span><span>Chat</span></button>
+        <button type="button" class="nav-item" data-page="products"><span class="nav-icon">▦</span><span>Products</span></button>
+        <button type="button" class="nav-item" data-page="orders"><span class="nav-icon">▤</span><span>Orders</span></button>
+      </nav>
+    </div>
   </div>
   <script>
     const supabaseUrl = "https://mvwflakurihhakdrlteg.supabase.co";
