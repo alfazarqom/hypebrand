@@ -82,7 +82,7 @@
     const supabaseUrl = "https://mvwflakurihhakdrlteg.supabase.co";
     const supabasePublishedKey = "sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd";
     const supabase = window.supabase.createClient(supabaseUrl, supabasePublishedKey);
-    const state = { messages:new Map(), selectedWaId:null, filter:"all", search:"", channel:null, loading:false, mediaCache:new Map(), mediaPending:new Set() };
+    const state = { messages:new Map(), selectedWaId:null, filter:"all", search:"", channel:null, loading:false, mediaCache:new Map(), mediaPending:new Set(), mediaFailed:new Set() };
     const el = (id) => document.getElementById(id);
     const escapeText = (value) => String(value ?? "");
     const dateValue = (value) => value ? new Date(value) : null;
@@ -163,13 +163,12 @@
         if(!blob.type.startsWith("image/"))throw new Error("Unsupported image type");
         const url=URL.createObjectURL(blob);
         state.mediaCache.set(mediaId,url);
-        image.src=url;fallback.remove();
-        image.addEventListener("click",()=>openImageViewer(url));
+        if(state.selectedWaId)renderMessages();
       }catch(error){
-        fallback.textContent="Gambar tidak tersedia";
+        state.mediaFailed.add(mediaId);
+        if(state.selectedWaId)renderMessages();
       }finally{
         state.mediaPending.delete(mediaId);
-        if(!image.isConnected && state.selectedWaId)renderMessages();
       }
     }
     function renderMessages(){
@@ -183,7 +182,11 @@
           const image=document.createElement("img");image.className="message-image";image.alt="Gambar WhatsApp";image.loading="lazy";
           const fallback=document.createElement("span");fallback.textContent="Memuat gambar...";
           media.append(image,fallback);bubble.append(media);
-          loadIncomingImage(String(message.media_id),image,fallback);
+          const mediaId=String(message.media_id);
+          const cachedUrl=state.mediaCache.get(mediaId);
+          if(cachedUrl){image.src=cachedUrl;fallback.remove();image.addEventListener("click",()=>openImageViewer(cachedUrl));}
+          else if(state.mediaFailed.has(mediaId)){fallback.textContent="Gambar tidak tersedia";}
+          else{loadIncomingImage(mediaId,image,fallback);}
           if(message.message){const caption=document.createElement("div");caption.textContent=message.message;bubble.append(caption);}
         }else if(message.message){const content=document.createElement("div");content.textContent=message.message;bubble.append(content);}
         else if(message.media_id || ["document","video","audio","sticker"].includes(message.message_type)){
