@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.hypebrand-whatsapp-send]
 verify_jwt = false
+
+[functions.hypebrand-whatsapp-media]
+verify_jwt = false
