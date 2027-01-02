@@ -663,13 +663,27 @@
         root.append(c);
       });
     }
-    function attachmentSheet(){el("sheetRoot").innerHTML='<div class="sheet-backdrop" id="attachmentBackdrop"><div class="bottom-sheet"><div class="modal-title">Kirim lampiran</div><button class="sheet-option" data-kind="image">Gambar melalui URL</button><button class="sheet-option" data-kind="document">Dokumen melalui URL</button><button class="sheet-option" data-kind="interactive">Pesan interaktif</button><button class="sheet-option" id="closeSheet">Batal</button></div></div>';const close=()=>el("sheetRoot").replaceChildren();el("closeSheet").onclick=close;el("attachmentBackdrop").onclick=e=>{if(e.target.id==="attachmentBackdrop")close();};el("sheetRoot").querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{const kind=b.dataset.kind;close();attachmentForm(kind);});}
+    function attachmentSheet(){el("sheetRoot").innerHTML='<div class="sheet-backdrop" id="attachmentBackdrop"><div class="bottom-sheet"><div class="modal-title">Kirim lampiran</div><button class="sheet-option" data-kind="image">Gambar dari perangkat</button><button class="sheet-option" data-kind="document">Dokumen melalui URL</button><button class="sheet-option" data-kind="interactive">Pesan interaktif</button><button class="sheet-option" id="closeSheet">Batal</button></div></div>';const close=()=>el("sheetRoot").replaceChildren();el("closeSheet").onclick=close;el("attachmentBackdrop").onclick=e=>{if(e.target.id==="attachmentBackdrop")close();};el("sheetRoot").querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{const kind=b.dataset.kind;close();attachmentForm(kind);});}
     function attachmentForm(kind){
-      const fields=kind==="interactive"?'<div class="form-field full"><label>Isi pesan</label><textarea name="body" required></textarea></div><div class="form-field full"><label>Pilihan tombol, pisahkan dengan koma</label><input name="labels" required></div>':'<div class="form-field full"><label>URL publik</label><input name="link" type="url" required></div>';
+      const fields=kind==="interactive"?'<div class="form-field full"><label>Isi pesan</label><textarea name="body" required></textarea></div><div class="form-field full"><label>Pilihan tombol, pisahkan dengan koma</label><input name="labels" required></div>':kind==="image"?'<div class="form-field full"><label>File gambar *</label><input name="file" type="file" accept="image/jpeg,image/png" required><small>JPEG atau PNG · Maksimal 5 MB</small></div><div class="form-field full" id="imagePreviewWrap" hidden><label>Preview</label><img id="imagePreview" alt="Preview gambar WhatsApp" style="display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:12px"></div><div class="form-field full"><label>Caption (opsional)</label><input name="caption" maxlength="1024" placeholder="Tulis caption"></div>':'<div class="form-field full"><label>URL publik</label><input name="link" type="url" required></div>';
       const markup='<form class="standalone-form" id="attachmentForm"><div class="modal-title">Lampiran</div><div class="form-grid">'+fields+'</div></form>';
       const actions='<button type="button" class="secondary-btn" id="cancelAttach">Batal</button><button type="submit" form="attachmentForm" class="primary-btn">Kirim</button>';
       openStandalonePage("Lampiran",markup,actions);
-      el("cancelAttach").onclick=closeStandalonePage;
+      let previewUrl=null;
+      const releasePreview=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}};
+      if(kind==="image"){
+        const fileInput=el("attachmentForm").querySelector('[name="file"]');
+        fileInput.addEventListener("change",()=>{
+          releasePreview();
+          const preview=el("imagePreview"),wrap=el("imagePreviewWrap"),file=fileInput.files?.[0];
+          wrap.hidden=true;
+          if(!file)return;
+          if(!["image/jpeg","image/png"].includes(file.type.toLowerCase())){fileInput.value="";notice("Format gambar harus JPEG atau PNG.");return;}
+          if(file.size<=0||file.size>5*1024*1024){fileInput.value="";notice("Ukuran gambar harus lebih dari 0 dan maksimal 5 MB.");return;}
+          previewUrl=URL.createObjectURL(file);preview.src=previewUrl;wrap.hidden=false;
+        });
+      }
+      el("cancelAttach").onclick=()=>{releasePreview();closeStandalonePage();};
       el("attachmentForm").onsubmit=async e=>{
         e.preventDefault();
         const fd=new FormData(e.currentTarget),b=e.currentTarget.querySelector('[type="submit"]');b.disabled=true;
@@ -678,11 +692,23 @@
             const labels=String(fd.get("labels")).split(",").map(x=>x.trim()).filter(Boolean).slice(0,3);
             if(!labels.length)throw new Error("Masukkan pilihan tombol.");
             await sendPayload({to:state.selectedWaId,type:"interactive",interactive:{type:"button",body:{text:String(fd.get("body"))},action:{buttons:labels.map((title,i)=>({type:"reply",reply:{id:"option_"+(i+1),title}}))}}});
+          }else if(kind==="image"){
+            const file=fd.get("file");
+            if(!(file instanceof File))throw new Error("Pilih gambar terlebih dahulu.");
+            if(!["image/jpeg","image/png"].includes(file.type.toLowerCase()))throw new Error("Format gambar harus JPEG atau PNG.");
+            if(file.size<=0||file.size>5*1024*1024)throw new Error("Ukuran gambar maksimal 5 MB.");
+            const uploadForm=new FormData();uploadForm.append("file",file,file.name);
+            const {data,error}=await supabase.functions.invoke("hypebrand-whatsapp-upload",{body:uploadForm});
+            if(error)throw error;
+            const mediaId=data?.media_id||data?.id;
+            if(!mediaId)throw new Error("Meta tidak mengembalikan Media ID.");
+            const caption=String(fd.get("caption")||"").trim();
+            await sendPayload({to:state.selectedWaId,type:"image",image:{id:mediaId,...(caption?{caption}:{})}});
           }else{
             const link=String(fd.get("link"));new URL(link);
             await sendPayload({to:state.selectedWaId,type:kind,[kind]:{link}});
           }
-          closeStandalonePage();notice("Pesan berhasil dikirim.");
+          releasePreview();closeStandalonePage();notice("Pesan berhasil dikirim.");
         }catch(err){b.disabled=false;notice("Gagal mengirim: "+(err.message||err));}
       };
     }
