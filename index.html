@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#075e54">
   <title>HYPEBRAND WhatsApp</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
@@ -13,10 +13,10 @@
     body{display:flex;justify-content:center;background:#e9edef}
     button,input{font:inherit}
     button{cursor:pointer}
-    .app{width:100%;max-width:500px;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#f7f8fa;position:relative;box-shadow:0 0 24px #00000012}
-    .header-container{height:58px;flex:0 0 58px;display:flex;flex-direction:column}
-    .bottom-container{height:58px;flex:0 0 58px;display:flex;flex-direction:column}
-    .app-header{height:58px;flex:0 0 58px;background:#075e54;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+    .app{width:100%;max-width:500px;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#f7f8fa;position:relative;box-shadow:0 0 24px #00000012;padding-bottom:env(safe-area-inset-bottom)}
+    .header-container{height:58px;flex:0 0 58px;display:flex;flex-direction:column;padding:8px;min-height:0}
+    .bottom-container{height:58px;flex:0 0 58px;display:flex;flex-direction:column;padding:8px;min-height:0}
+    .app-header{height:auto;min-height:0;flex:1 1 auto;background:#075e54;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0}
     .app-header[hidden]{display:none!important}
     .brand{font-size:18px;font-weight:700;letter-spacing:.2px}.sub-brand{font-size:11px;opacity:.78;margin-top:2px}
     .connection{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.9}.dot{width:7px;height:7px;border-radius:50%;background:#fbbf24}.dot.online{background:#4ade80}
@@ -24,12 +24,11 @@
     .main-content.detail-mode{overflow:hidden}
     .page{display:none;min-height:100%;flex-direction:column}
     .page.active{display:flex}
-    .chat-list{flex:0 0 auto;overflow:visible}
-    .detail{display:none;flex:1;min-height:0;flex-direction:column;background:#efeae2}
-    .detail-header{height:58px;flex:0 0 58px;background:#075e54;color:white;display:flex;align-items:center;gap:10px;padding:0 12px}
+    .chat-list{flex:0 0 auto;overflow:visible;background:#fff}
+
     .detail-header[hidden],.bottom-action[hidden],.bottom-nav[hidden]{display:none!important}
-    .bottom-action{flex:0 0 auto}
-    .bottom-nav{height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:space-around;background:#fff;border-top:1px solid #e9edef;padding-bottom:env(safe-area-inset-bottom)}
+    .bottom-action{height:auto;min-height:0;flex:1 1 auto}
+    .bottom-nav{height:auto;min-height:0;flex:1 1 auto;display:flex;align-items:center;justify-content:space-around;background:#fff;border-top:1px solid #e9edef;padding:0}
     .nav-item{flex:1;height:100%;border:0;background:transparent;color:#667781;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px}
     .nav-item.active{color:#075e54;font-weight:700}
     .nav-icon{font-size:20px;line-height:1}
@@ -40,20 +39,18 @@
     .filters{display:flex;gap:8px;margin-top:10px}
     .filter{border:0;border-radius:18px;background:#f0f2f5;color:#54656f;padding:7px 13px;font-size:12px}
     .filter.active{background:#d9fdd3;color:#075e54;font-weight:650}
-    .chat-list{background:#fff}
     .chat-item{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:13px 14px;border:0;border-bottom:1px solid #f0f2f5;background:#fff}
     .chat-item:active{background:#f5f6f6}
     .avatar{width:44px;height:44px;border-radius:50%;background:#dfe7e5;color:#075e54;display:grid;place-items:center;font-weight:700;flex:0 0 44px}
     .chat-info{min-width:0;flex:1}.chat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.chat-name{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-time{font-size:10px;color:#667781;white-space:nowrap}.chat-preview{font-size:12px;color:#667781;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.unread-dot{width:8px;height:8px;background:#25d366;border-radius:50%;flex:0 0 8px}
     .empty{padding:34px 20px;text-align:center;color:#667781;font-size:13px}
-    .detail{display:none;flex:1;min-height:0;flex-direction:column;background:#efeae2}
-    .detail-header{height:58px;flex:0 0 58px;background:#075e54;color:white;display:flex;align-items:center;gap:10px;padding:0 12px}
+
     .back{border:0;background:transparent;color:white;font-size:25px;width:32px;padding:0}.detail-avatar{width:36px;height:36px;border-radius:50%;background:#d7e4df;color:#075e54;display:grid;place-items:center;font-weight:700}.detail-contact{min-width:0}.detail-name{font-size:14px;font-weight:650}.detail-number{font-size:11px;opacity:.78;margin-top:2px}
     .messages{flex:1;min-height:0;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:7px;background-color:#efeae2;background-image:radial-gradient(#d6cec2 0.65px,transparent .65px);background-size:13px 13px}
     .bubble{max-width:86%;padding:8px 9px 6px;border-radius:9px;box-shadow:0 1px 1px #00000012;font-size:13px;line-height:1.42;overflow-wrap:anywhere;white-space:pre-wrap}
     .bubble.in{align-self:flex-start;background:#fff;border-top-left-radius:3px}.bubble.out{align-self:flex-end;background:#d9fdd3;border-top-right-radius:3px}
     .bubble-meta{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:4px;font-size:9px;color:#667781}.status-read{color:#34b7f1}.media-card{padding:10px;border-radius:7px;background:#f1f3f4;color:#54656f;font-size:12px;display:flex;align-items:center;gap:8px}.message-image{display:block;max-width:100%;max-height:320px;border-radius:7px;object-fit:contain;cursor:zoom-in}.image-viewer{position:absolute;inset:0;z-index:5;background:#000000e8;display:flex;align-items:center;justify-content:center;padding:48px 12px 16px}.image-viewer img{max-width:100%;max-height:100%;object-fit:contain}.image-viewer-close{position:absolute;top:10px;right:12px;width:38px;height:38px;border:0;border-radius:50%;background:#ffffff20;color:#fff;font-size:24px}
-    .composer{height:58px;flex:0 0 58px;display:flex;align-items:center;gap:7px;padding:calc(18px - env(safe-area-inset-bottom)) 8px env(safe-area-inset-bottom);background:#f0f2f5}
+    .composer{height:auto;min-height:0;flex:1 1 auto;display:flex;align-items:center;gap:7px;padding:0;background:#f0f2f5}
     .attach{width:36px;height:40px;border:0;background:transparent;color:#54656f;font-size:21px}.message-input{min-width:0;flex:1;max-height:100px;min-height:40px;resize:none;border:0;border-radius:20px;background:#fff;padding:11px 14px;outline:none;font-size:13px}
     .send{width:40px;height:40px;border:0;border-radius:50%;background:#075e54;color:#fff;font-size:17px}
     .notice{padding:8px 12px;background:#fff4ce;color:#775b00;font-size:11px;display:none}.notice.show{display:block}
@@ -112,24 +109,30 @@
   <script>
     const supabaseUrl = "https://mvwflakurihhakdrlteg.supabase.co";
     const supabasePublishedKey = "sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd";
-    const supabase = window.supabase.createClient(supabaseUrl, supabasePublishedKey);
+    const supabase = window.supabase?.createClient ? window.supabase.createClient(supabaseUrl, supabasePublishedKey) : null;
     const state = { messages:new Map(), selectedWaId:null, page:"chat", filter:"all", search:"", channel:null, loading:false, mediaCache:new Map(), mediaPending:new Set(), mediaFailed:new Set() };
     const el = (id) => document.getElementById(id);
     const escapeText = (value) => String(value ?? "");
-    const dateValue = (value) => value ? new Date(value) : null;
-    const formatTime = (value) => {
-      const date = dateValue(value);
+    const messageDate = (message) => {
+      const timestamp = message?.timestamp ? new Date(message.timestamp) : null;
+      if (timestamp && !Number.isNaN(timestamp.getTime())) return timestamp;
+      const createdAt = message?.created_at ? new Date(message.created_at) : null;
+      return createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt : null;
+    };
+    const messageTime = (message) => messageDate(message)?.getTime() ?? 0;
+    const formatTime = (message) => {
+      const date = messageDate(message);
       if (!date || Number.isNaN(date.getTime())) return "";
       const today = new Date();
       if (date.toDateString() === today.toDateString()) return date.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
       return date.toLocaleDateString("id-ID",{day:"2-digit",month:"short"});
     };
-    const formatMessageTime = (value) => {
-      const date = dateValue(value);
+    const formatMessageTime = (message) => {
+      const date = messageDate(message);
       return date && !Number.isNaN(date.getTime()) ? date.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}) : "";
     };
     const isOutbound = (message) => ["outbound","outgoing"].includes(String(message.direction || "").toLowerCase());
-    const sortedMessages = () => [...state.messages.values()].sort((a,b) => new Date(a.timestamp || a.created_at || 0) - new Date(b.timestamp || b.created_at || 0));
+    const sortedMessages = () => [...state.messages.values()].sort((a,b) => messageTime(a) - messageTime(b));
     const conversations = () => {
       const groups = new Map();
       for (const message of sortedMessages()) {
@@ -142,7 +145,7 @@
       return [...groups.values()].map(group => {
         const last = group.messages[group.messages.length-1];
         return {...group,last,needsReply:!isOutbound(last)};
-      }).sort((a,b) => new Date(b.last.timestamp || 0) - new Date(a.last.timestamp || 0));
+      }).sort((a,b) => messageTime(b.last) - messageTime(a.last));
     };
     function renderChatList(){
       const list = el("chatList");
@@ -159,7 +162,7 @@
         const info=document.createElement("div"); info.className="chat-info";
         const top=document.createElement("div"); top.className="chat-top";
         const name=document.createElement("div"); name.className="chat-name"; name.textContent=chat.name || chat.waId;
-        const time=document.createElement("div"); time.className="chat-time"; time.textContent=formatTime(chat.last.timestamp);
+        const time=document.createElement("div"); time.className="chat-time"; time.textContent=formatTime(chat.last);
         top.append(name,time);
         const preview=document.createElement("div"); preview.className="chat-preview";
         const prefix=isOutbound(chat.last) ? "Anda: " : "";
@@ -226,7 +229,7 @@
           bubble.append(media);
         }else{const content=document.createElement("div");content.textContent="Pesan "+(message.message_type || "tidak didukung");bubble.append(content);}
         const meta=document.createElement("div");meta.className="bubble-meta";
-        const time=document.createElement("span");time.textContent=formatMessageTime(message.timestamp);
+        const time=document.createElement("span");time.textContent=formatMessageTime(message);
         meta.append(time);
         if(isOutbound(message)){const status=document.createElement("span");status.textContent=message.status==="read"?"✓✓":message.status==="delivered"?"✓✓":message.status==="failed"?"!":"✓";if(message.status==="read")status.className="status-read";meta.append(status);}
         bubble.append(meta);container.append(bubble);
@@ -275,6 +278,7 @@
       renderChatList();if(state.selectedWaId)renderMessages();
     }
     async function loadMessages(){
+      if(!supabase){setConnection(false,"Supabase SDK tidak tersedia");return;}
       state.loading=true;
       const {data,error}=await supabase.from("hypebrand_whatsapp").select("id,wa_id,name,message_id,direction,message_type,message,media_id,status,timestamp,created_at").order("timestamp",{ascending:false}).limit(500);
       state.loading=false;
@@ -287,6 +291,7 @@
       el("connectionText").textContent=label;
     }
     function subscribeRealtime(){
+      if(!supabase){setConnection(false,"Supabase SDK tidak tersedia");return;}
       state.channel=supabase.channel("hypebrand-whatsapp-live")
         .on("postgres_changes",{event:"*",schema:"public",table:"hypebrand_whatsapp"},payload=>{
           if(payload.eventType==="DELETE"){
@@ -301,6 +306,7 @@
         });
     }
     async function sendPayload(payload){
+      if(!supabase)throw new Error("Supabase SDK tidak tersedia");
       const {data,error}=await supabase.functions.invoke("hypebrand-whatsapp-send",{body:payload});
       if(error)throw error;
       if(data?.success===false)throw new Error(data?.error?.message || data?.error || "Pesan gagal dikirim ke Meta");
@@ -347,8 +353,15 @@
     el("messageInput").addEventListener("keydown",event=>{
       if(event.key==="Enter" && !event.shiftKey){event.preventDefault();el("composer").requestSubmit();}
     });
-    subscribeRealtime();
-    loadMessages();
+    if(supabase){subscribeRealtime();}
+    else{
+      setConnection(false,"Supabase SDK tidak tersedia");
+      el("chatList").textContent="Koneksi Supabase tidak dapat dimulai. Periksa koneksi CDN lalu muat ulang halaman.";
+    }
+    window.addEventListener("pagehide",()=>{
+      for(const url of state.mediaCache.values())URL.revokeObjectURL(url);
+      state.mediaCache.clear();
+    });
   </script>
 </body>
 </html>
