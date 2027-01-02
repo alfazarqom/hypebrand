@@ -118,7 +118,7 @@
     const supabaseUrl = "https://mvwflakurihhakdrlteg.supabase.co";
     const supabasePublishedKey = "sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd";
     const supabase = window.supabase?.createClient ? window.supabase.createClient(supabaseUrl, supabasePublishedKey) : null;
-    const state = { messages:new Map(), selectedWaId:null, page:"chat", filter:"all", search:"", channel:null, loading:false, mediaCache:new Map(), mediaPending:new Set(), mediaFailed:new Set(), readChats:new Set(), messageOffset:0, messageHasMore:true, loadingOlder:false, products:[], productPage:0, productFilter:"all", productSearch:"", orders:[], orderFilter:"all", orderSearch:"", favorites:new Set() };
+    const state = { messages:new Map(), selectedWaId:null, page:"chat", filter:"all", search:"", channel:null, loading:false, mediaCache:new Map(), mediaPending:new Set(), mediaFailed:new Set(), readChats:new Set(), messageCursor:null, messageHasMore:true, loadingOlder:false, products:[], productPage:0, productFilter:"all", productSearch:"", orders:[], orderFilter:"all", orderSearch:"", favorites:new Set() };
     const el = (id) => document.getElementById(id);
     const escapeText = (value) => String(value ?? "");
     const messageDate = (message) => {
@@ -297,17 +297,17 @@
       state.loading=false;
       if(error){el("chatList").textContent="Gagal memuat percakapan: "+error.message;return;}
       for(const message of (data||[]))state.messages.set(message.id,{...(state.messages.get(message.id)||{}),...message});
-      state.messageOffset=(data||[]).length;state.messageHasMore=state.messageOffset===500;
+      state.messageCursor=data?.length?data[data.length-1].timestamp:null;state.messageHasMore=(data||[]).length===500;
       renderChatList();if(state.selectedWaId)renderMessages();
     }
     async function loadOlderMessages(){
       if(state.loadingOlder||!state.messageHasMore||!state.selectedWaId)return;
-      state.loadingOlder=true;const container=el("messages"),oldHeight=container.scrollHeight,oldTop=container.scrollTop,from=state.messageOffset;
-      const {data,error}=await supabase.from("hypebrand_whatsapp").select("id,wa_id,name,message_id,direction,message_type,message,media_id,status,timestamp,created_at").order("timestamp",{ascending:false}).range(from,from+499);
+      state.loadingOlder=true;const container=el("messages"),oldHeight=container.scrollHeight,oldTop=container.scrollTop,cursor=state.messageCursor;
+      const {data,error}=await supabase.from("hypebrand_whatsapp").select("id,wa_id,name,message_id,direction,message_type,message,media_id,status,timestamp,created_at").lt("timestamp",cursor).order("timestamp",{ascending:false}).limit(500);
       state.loadingOlder=false;
       if(error){notice("Gagal memuat riwayat pesan: "+error.message);return;}
       for(const message of (data||[]))state.messages.set(message.id,{...(state.messages.get(message.id)||{}),...message});
-      state.messageOffset+=data?.length||0;state.messageHasMore=(data||[]).length===500;
+      if(data?.length)state.messageCursor=data[data.length-1].timestamp;state.messageHasMore=(data||[]).length===500;
       renderMessages();container.scrollTop=container.scrollHeight-oldHeight+oldTop;
     }
     function setConnection(online,label){
