@@ -380,7 +380,7 @@
       const all=[];
       const batchSize=1000;
       for(let from=0;;from+=batchSize){
-        const {data,error}=await supabase.from("hypebrand_produk").select("*").order("title").range(from,from+batchSize-1);
+        const {data,error}=await supabase.from("hypebrand_produk").select("*").order("title").order("id").range(from,from+batchSize-1);
         if(error){root.innerHTML='<div class="inline-alert">Gagal memuat produk: '+esc(error.message)+'</div>';return;}
         const batch=data||[];
         all.push(...batch);
@@ -461,7 +461,7 @@
         }
       };
     }
-    async function deleteGroup(g){if(!confirm("Hapus seluruh varian produk ini?"))return;let q=supabase.from("hypebrand_produk").delete();q=g.p.item_group_id?q.eq("item_group_id",g.key):q.eq("id",g.p.id);const {error}=await q;if(error){notice("Gagal menghapus: "+error.message);return;}notice("Produk dihapus.");loadProducts(true);}
+    async function deleteGroup(g){if(!confirm("Hapus seluruh varian produk ini?"))return;let q=supabase.from("hypebrand_produk").delete();q=g.item_group_id?q.eq("item_group_id",g.item_group_id):q.eq("id",g.p.id);const {error}=await q;if(error){notice("Gagal menghapus: "+error.message);return;}notice("Produk dihapus.");loadProducts(true);}
     async function loadOrders(){el("ordersList").innerHTML='<div class="loading">Memuat pesanan...</div>';const {data,error}=await supabase.from("hypebrand_orders").select("*").order("created_at",{ascending:false}).limit(100);if(error){el("ordersList").innerHTML='<div class="inline-alert"><strong>Data pesanan tidak dapat diakses.</strong><br>'+esc(error.message)+'<br><br>Kebijakan akses publik untuk tabel pesanan belum tersedia. Database tidak diubah.</div>';return;}state.orders=data||[];renderOrders();}
     function renderOrders(){
       const q=state.orderSearch.toLowerCase().trim(),items=state.orders.filter(o=>(state.orderFilter==="all"||String(o.order_status||"pending").toLowerCase()===state.orderFilter)&&(!q||[o.order_number,o.customer_name,o.customer_phone].some(v=>String(v||"").toLowerCase().includes(q))));
