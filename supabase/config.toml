@@ -9,6 +9,3 @@ verify_jwt = false
 
 [functions.hypebrand-whatsapp-upload]
 verify_jwt = false
-
-[functions.hypebrand-whatsapp-upload]
-verify_jwt = false
