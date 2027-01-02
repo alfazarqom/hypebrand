@@ -17,20 +17,33 @@
     .app-header{height:64px;flex:0 0 64px;background:#075e54;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
     .brand{font-size:18px;font-weight:700;letter-spacing:.2px}.sub-brand{font-size:11px;opacity:.78;margin-top:2px}
     .connection{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.9}.dot{width:7px;height:7px;border-radius:50%;background:#fbbf24}.dot.online{background:#4ade80}
-    .main-content{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+    .main-content{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+    .main-content.detail-mode{overflow:hidden}
+    .page{display:none;min-height:100%;flex-direction:column}
+    .page.active{display:flex}
+    .chat-list{flex:0 0 auto;overflow:visible}
+    .detail{display:flex;flex:1;min-height:0;flex-direction:column;background:#efeae2}
+    .detail-header{height:60px;flex:0 0 60px;background:#075e54;color:white;display:flex;align-items:center;gap:10px;padding:0 12px}
+    .detail-header[hidden],.bottom-action[hidden],.bottom-nav[hidden]{display:none!important}
+    .bottom-action{flex:0 0 auto}
+    .bottom-nav{height:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:space-around;background:#fff;border-top:1px solid #e9edef;padding-bottom:env(safe-area-inset-bottom)}
+    .nav-item{flex:1;height:100%;border:0;background:transparent;color:#667781;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px}
+    .nav-item.active{color:#075e54;font-weight:700}
+    .nav-icon{font-size:20px;line-height:1}
+    .placeholder-page{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;color:#667781}
+    .placeholder-page strong{display:block;color:#111b21;font-size:16px;margin-bottom:6px}
     .toolbar{padding:12px;background:#fff;border-bottom:1px solid #e9edef;flex:0 0 auto}
     .search{width:100%;height:40px;border:0;border-radius:9px;background:#f0f2f5;padding:0 13px;outline:none;font-size:14px}
     .filters{display:flex;gap:8px;margin-top:10px}
     .filter{border:0;border-radius:18px;background:#f0f2f5;color:#54656f;padding:7px 13px;font-size:12px}
     .filter.active{background:#d9fdd3;color:#075e54;font-weight:650}
-    .chat-list{flex:1;min-height:0;overflow-y:auto;background:#fff}
+    .chat-list{background:#fff}
     .chat-item{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:13px 14px;border:0;border-bottom:1px solid #f0f2f5;background:#fff}
     .chat-item:active{background:#f5f6f6}
     .avatar{width:44px;height:44px;border-radius:50%;background:#dfe7e5;color:#075e54;display:grid;place-items:center;font-weight:700;flex:0 0 44px}
     .chat-info{min-width:0;flex:1}.chat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.chat-name{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-time{font-size:10px;color:#667781;white-space:nowrap}.chat-preview{font-size:12px;color:#667781;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.unread-dot{width:8px;height:8px;background:#25d366;border-radius:50%;flex:0 0 8px}
     .empty{padding:34px 20px;text-align:center;color:#667781;font-size:13px}
-    .detail{display:none;flex:1;min-height:0;flex-direction:column;background:#efeae2}
-    .detail.visible{display:flex}
+    .detail{display:flex;flex:1;min-height:0;flex-direction:column;background:#efeae2}
     .detail-header{height:60px;flex:0 0 60px;background:#075e54;color:white;display:flex;align-items:center;gap:10px;padding:0 12px}
     .back{border:0;background:transparent;color:white;font-size:25px;width:32px;padding:0}.detail-avatar{width:36px;height:36px;border-radius:50%;background:#d7e4df;color:#075e54;display:grid;place-items:center;font-weight:700}.detail-contact{min-width:0}.detail-name{font-size:14px;font-weight:650}.detail-number{font-size:11px;opacity:.78;margin-top:2px}
     .messages{flex:1;min-height:0;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:7px;background-color:#efeae2;background-image:radial-gradient(#d6cec2 0.65px,transparent .65px);background-size:13px 13px}
@@ -47,12 +60,17 @@
 </head>
 <body>
   <div class="app">
-    <header class="app-header">
-      <div><div class="brand">HYPEBRAND</div><div class="sub-brand">WhatsApp Business</div></div>
-      <div class="connection"><span class="dot" id="connectionDot"></span><span id="connectionText">Menghubungkan</span></div>
+    <header class="app-header" id="appHeader">
+      <div><div class="brand">HYPEBRAND</div><div class="sub-brand" id="pageSubtitle">WhatsApp Business</div></div>
+      <div class="connection" id="connectionStatus"><span class="dot" id="connectionDot"></span><span id="connectionText">Menghubungkan</span></div>
     </header>
-    <main class="main-content">
-      <section id="listView" style="display:flex;flex:1;min-height:0;flex-direction:column">
+    <header id="detailHeader" class="detail-header" hidden>
+      <button id="backButton" class="back" aria-label="Kembali">‹</button>
+      <div id="detailAvatar" class="detail-avatar">?</div>
+      <div class="detail-contact"><div id="detailName" class="detail-name">Kontak</div><div id="detailNumber" class="detail-number"></div></div>
+    </header>
+    <main class="main-content" id="mainContent">
+      <section id="listView" class="page active">
         <div class="toolbar">
           <input id="searchInput" class="search" type="search" placeholder="Cari nama atau nomor..." autocomplete="off">
           <div class="filters">
@@ -62,27 +80,33 @@
         </div>
         <div id="chatList" class="chat-list"><div class="loading">Memuat percakapan...</div></div>
       </section>
-      <section id="detailView" class="detail">
-        <div class="detail-header">
-          <button id="backButton" class="back" aria-label="Kembali">‹</button>
-          <div id="detailAvatar" class="detail-avatar">?</div>
-          <div class="detail-contact"><div id="detailName" class="detail-name">Kontak</div><div id="detailNumber" class="detail-number"></div></div>
-        </div>
+      <section id="detailView" class="page detail">
         <div id="messageNotice" class="notice"></div>
         <div id="messages" class="messages"></div>
-        <form id="composer" class="composer">
-          <button type="button" id="attachButton" class="attach" aria-label="Lampiran">＋</button>
-          <textarea id="messageInput" class="message-input" rows="1" placeholder="Ketik pesan" aria-label="Pesan"></textarea>
-          <button type="submit" class="send" aria-label="Kirim">➤</button>
-        </form>
+      </section>
+      <section id="productsView" class="page">
+        <div class="placeholder-page"><div><strong>Products</strong>Halaman Products siap untuk pengembangan berikutnya.</div></div>
+      </section>
+      <section id="ordersView" class="page">
+        <div class="placeholder-page"><div><strong>Orders</strong>Halaman Orders siap untuk pengembangan berikutnya.</div></div>
       </section>
     </main>
+    <form id="composer" class="composer bottom-action" hidden>
+      <button type="button" id="attachButton" class="attach" aria-label="Lampiran">＋</button>
+      <textarea id="messageInput" class="message-input" rows="1" placeholder="Ketik pesan" aria-label="Pesan"></textarea>
+      <button type="submit" class="send" aria-label="Kirim">➤</button>
+    </form>
+    <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi utama">
+      <button type="button" class="nav-item active" data-page="chat"><span class="nav-icon">☏</span><span>Chat</span></button>
+      <button type="button" class="nav-item" data-page="products"><span class="nav-icon">▦</span><span>Products</span></button>
+      <button type="button" class="nav-item" data-page="orders"><span class="nav-icon">▤</span><span>Orders</span></button>
+    </nav>
   </div>
   <script>
     const supabaseUrl = "https://mvwflakurihhakdrlteg.supabase.co";
     const supabasePublishedKey = "sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd";
     const supabase = window.supabase.createClient(supabaseUrl, supabasePublishedKey);
-    const state = { messages:new Map(), selectedWaId:null, filter:"all", search:"", channel:null, loading:false, mediaCache:new Map(), mediaPending:new Set(), mediaFailed:new Set() };
+    const state = { messages:new Map(), selectedWaId:null, page:"chat", filter:"all", search:"", channel:null, loading:false, mediaCache:new Map(), mediaPending:new Set(), mediaFailed:new Set() };
     const el = (id) => document.getElementById(id);
     const escapeText = (value) => String(value ?? "");
     const dateValue = (value) => value ? new Date(value) : null;
@@ -202,18 +226,42 @@
       }
       container.scrollTop=container.scrollHeight;
     }
+    function setPage(page){
+      if(!["chat","products","orders"].includes(page))return;
+      state.page=page;
+      state.selectedWaId=null;
+      el("mainContent").classList.remove("detail-mode");
+      el("detailHeader").hidden=true;
+      el("composer").hidden=true;
+      el("bottomNav").hidden=false;
+      el("appHeader").hidden=false;
+      el("pageSubtitle").textContent=page==="chat"?"WhatsApp Business":page==="products"?"Products":"Orders";
+      el("connectionStatus").hidden=page!=="chat";
+      el("listView").classList.toggle("active",page==="chat");
+      el("productsView").classList.toggle("active",page==="products");
+      el("ordersView").classList.toggle("active",page==="orders");
+      el("detailView").classList.remove("active");
+      document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item.dataset.page===page));
+      if(page==="chat")renderChatList();
+    }
     function openConversation(waId){
-      state.selectedWaId=waId;
+      state.selectedWaId=waId;state.page="detail";
       const chat=conversations().find(item=>item.waId===waId);
       el("detailName").textContent=chat?.name || waId;
       el("detailNumber").textContent=waId;
       el("detailAvatar").textContent=(chat?.name || waId || "?").trim().charAt(0).toUpperCase();
-      el("listView").style.display="none";el("detailView").classList.add("visible");
+      el("listView").classList.remove("active");
+      el("productsView").classList.remove("active");
+      el("ordersView").classList.remove("active");
+      el("detailView").classList.add("active");
+      el("mainContent").classList.add("detail-mode");
+      el("appHeader").hidden=true;
+      el("detailHeader").hidden=false;
+      el("composer").hidden=false;
+      el("bottomNav").hidden=true;
       renderMessages();el("messageInput").focus();
     }
-    function closeConversation(){
-      state.selectedWaId=null;el("detailView").classList.remove("visible");el("listView").style.display="flex";renderChatList();
-    }
+    function closeConversation(){setPage("chat");}
     function upsertMessage(message){
       if(!message || !message.id)return;
       state.messages.set(message.id,{...(state.messages.get(message.id)||{}),...message});
@@ -251,6 +299,7 @@
       if(data?.success===false)throw new Error(data?.error?.message || data?.error || "Pesan gagal dikirim ke Meta");
     }
     el("backButton").addEventListener("click",closeConversation);
+    document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>setPage(button.dataset.page)));
     el("searchInput").addEventListener("input",event=>{state.search=event.target.value;renderChatList();});
     document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{
       state.filter=button.dataset.filter;
