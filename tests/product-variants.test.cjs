@@ -69,3 +69,21 @@ test("preserves combination IDs when Color or Size labels are renamed", () => {
   assert.deepEqual(result.records.map(row => row.id), ["combo-1", "combo-2"]);
   assert.equal(result.deleteIds.length, 0);
 });
+
+test("deletes only the records excluded by removed Color and Size attributes", () => {
+  const existingRows = [
+    { id: "black-s", color: "Black", size: "S", price: 100 },
+    { id: "black-m", color: "Black", size: "M", price: 100 },
+    { id: "white-s", color: "White", size: "S", price: 100 },
+    { id: "white-m", color: "White", size: "M", price: 100 }
+  ];
+  const derived = deriveVariantAttributes(existingRows);
+  const result = buildVariantMatrix({
+    colors: derived.colors.filter(item => item.color === "Black"),
+    sizes: derived.sizes.filter(item => item.size === "S"),
+    existingRows,
+    idFactory: () => "unexpected-new-id"
+  });
+  assert.deepEqual(result.records.map(row => row.id), ["black-s"]);
+  assert.deepEqual(result.deleteIds.sort(), ["black-m", "white-m", "white-s"]);
+});
