@@ -366,6 +366,28 @@
     function money(v,c="IDR"){return new Intl.NumberFormat("id-ID",{style:"currency",currency:c||"IDR",maximumFractionDigits:0}).format(Number(v)||0);}
     function notice(msg){const n=el("messageNotice");n.textContent=msg;n.classList.add("show");clearTimeout(notice.timer);notice.timer=setTimeout(()=>n.classList.remove("show"),4500);}
     function normalizeProductType(value){return String(value??"").trim().toLocaleLowerCase("id-ID");}
+    function renderProductTypeField(value=""){
+      const current=String(value??"").trim(),currentKey=normalizeProductType(current);
+      const options=productTypeOptions(state.products);
+      if(currentKey&&!options.some(([key])=>key===currentKey))options.push([currentKey,current]);
+      options.sort((a,b)=>a[1].localeCompare(b[1],"id-ID",{sensitivity:"base"}));
+      const choices=options.map(([key,label])=>'<option value="'+esc(label)+'"'+(key===currentKey?" selected":"")+'>'+esc(label)+'</option>').join("");
+      return '<div class="form-field"><label>Kategori</label><select name="product_type"><option value="">Tanpa kategori</option>'+choices+'<option value="__add_new__">+ Tambah kategori baru</option></select><input name="product_type_new" type="text" placeholder="Nama kategori baru" aria-label="Nama kategori baru" hidden disabled></div>';
+    }
+    function bindProductTypeField(form){
+      const select=form.elements.product_type,input=form.elements.product_type_new;
+      if(!select||!input)throw new Error("Field kategori tidak ditemukan.");
+      select.addEventListener("change",()=>{
+        const adding=select.value==="__add_new__";
+        input.hidden=!adding;input.disabled=!adding;input.required=adding;
+        if(adding)input.focus();else input.value="";
+      });
+    }
+    function productTypeValue(formData){
+      const selected=String(formData.get("product_type")||"").trim();
+      if(selected==="__add_new__")return String(formData.get("product_type_new")||"").trim();
+      return selected;
+    }
     function productTypeOptions(products){
       const unique=new Map();
       products.forEach(product=>{
@@ -474,17 +496,18 @@
     }
     function singleProductEditForm(group){
       const p=group.p||{};
-      const sharedFields='<div class="form-field full"><label>Nama Produk *</label><input name="title" required value="'+esc(p.title)+'"></div><div class="form-field"><label>Brand</label><input name="brand" value="'+esc(p.brand)+'"></div><div class="form-field"><label>Kategori</label><input name="product_type" value="'+esc(p.product_type)+'"></div><div class="form-field"><label>Ketersediaan</label><input type="hidden" name="availability" value="'+esc(p.availability||"in_stock")+'"><button type="button" class="secondary-btn" data-picker="availability">Tersedia</button></div><div class="form-field"><label>Kondisi</label><input type="hidden" name="condition" value="'+esc(p.condition||"new")+'"><button type="button" class="secondary-btn" data-picker="condition">Baru</button></div><div class="form-field full"><label>Deskripsi</label><textarea name="description">'+esc(p.description)+'</textarea></div><div class="form-field full"><label>Link</label><input name="link" type="url" value="'+esc(p.link||"")+'"></div>';
+      const sharedFields='<div class="form-field full"><label>Nama Produk *</label><input name="title" required value="'+esc(p.title)+'"></div><div class="form-field"><label>Brand</label><input name="brand" value="'+esc(p.brand)+'"></div>'+renderProductTypeField(p.product_type)+'<div class="form-field"><label>Ketersediaan</label><input type="hidden" name="availability" value="'+esc(p.availability||"in_stock")+'"><button type="button" class="secondary-btn" data-picker="availability">Tersedia</button></div><div class="form-field"><label>Kondisi</label><input type="hidden" name="condition" value="'+esc(p.condition||"new")+'"><button type="button" class="secondary-btn" data-picker="condition">Baru</button></div><div class="form-field full"><label>Deskripsi</label><textarea name="description">'+esc(p.description)+'</textarea></div><div class="form-field full"><label>Link</label><input name="link" type="url" value="'+esc(p.link||"")+'"></div>';
       const markup='<form class="standalone-form" id="singleProductEditForm"><div class="modal-title">Product Information</div><div class="form-grid">'+sharedFields+'</div><div class="variant-draft-section"><div class="variant-draft-heading"><strong>Product Attributes</strong></div><div class="form-grid"><div class="form-field"><label>Color</label><input name="color" value="'+esc(p.color)+'"></div><div class="form-field"><label>Size</label><input name="size" value="'+esc(p.size)+'"></div><div class="form-field"><label>Price</label><input name="price" type="number" min="0" step="any" value="'+esc(p.price)+'"></div><div class="form-field"><label>Sale Price</label><input name="sale_price" type="number" min="0" step="any" value="'+esc(p.sale_price)+'"></div><div class="form-field full"><label>Image Link</label><input name="image_link" type="url" value="'+esc(p.image_link)+'"></div><div class="form-field full"><label>Additional Image Link</label><input name="additional_image_link" value="'+esc(p.additional_image_link)+'"></div></div></div></form>';
       const actions='<button type="button" class="secondary-btn" id="cancelSingleProduct">Batal</button><button type="submit" form="singleProductEditForm" class="primary-btn">Simpan</button>';
       openStandalonePage("Edit Product",markup,actions);
+      bindProductTypeField(el("singleProductEditForm"));
       bindChoiceField("availability",p.availability,[{value:"in_stock",label:"Tersedia"},{value:"out_of_stock",label:"Habis"},{value:"preorder",label:"Pre-order"}]);
       bindChoiceField("condition",p.condition,[{value:"new",label:"Baru"},{value:"refurbished",label:"Refurbished"},{value:"used",label:"Bekas"}]);
       el("cancelSingleProduct").onclick=closeStandalonePage;
       el("singleProductEditForm").onsubmit=async event=>{
         event.preventDefault();
         const form=event.currentTarget,fd=new FormData(form),button=el("standalonePages").querySelector('[form="singleProductEditForm"][type="submit"]');
-        const shared={title:String(fd.get("title")||"").trim(),brand:String(fd.get("brand")||"").trim()||null,product_type:String(fd.get("product_type")||"").trim()||null,availability:String(fd.get("availability")||"in_stock"),condition:String(fd.get("condition")||"new"),description:String(fd.get("description")||"").trim()||null,link:String(fd.get("link")||"").trim()||null};
+        const shared={title:String(fd.get("title")||"").trim(),brand:String(fd.get("brand")||"").trim()||null,product_type:productTypeValue(fd)||null,availability:String(fd.get("availability")||"in_stock"),condition:String(fd.get("condition")||"new"),description:String(fd.get("description")||"").trim()||null,link:String(fd.get("link")||"").trim()||null};
         const variant={color:String(fd.get("color")||"").trim()||null,size:String(fd.get("size")||"").trim()||null,image_link:String(fd.get("image_link")||"").trim()||null,additional_image_link:String(fd.get("additional_image_link")||"").trim()||null};
         for(const key of ["price","sale_price"]){const raw=String(fd.get(key)||"").trim();variant[key]=raw===""?null:Number(raw);if(variant[key]!==null&&(!Number.isFinite(variant[key])||variant[key]<0)){notice("Harga harus berupa angka valid dan tidak negatif.");return;}}
         if(!shared.title){notice("Nama produk wajib diisi.");return;}
@@ -498,7 +521,7 @@
       const p=group.p||{},rows=group.rows||[],derived=HypebrandVariantModel.deriveVariantAttributes(rows),resolvedConflicts=new Set();
       const colorMarkup=derived.colors.map((v,i)=>renderVariantDraftItem("color",v,i,false)).join("");
       const sizeMarkup=derived.sizes.map((v,i)=>renderVariantDraftItem("size",v,i,false)).join("");
-      const sharedFields='<div class="form-field full"><label>Nama Produk *</label><input name="title" required value="'+esc(p.title)+'"></div><div class="form-field"><label>Brand</label><input name="brand" value="'+esc(p.brand)+'"></div><div class="form-field"><label>Kategori</label><input name="product_type" value="'+esc(p.product_type)+'"></div><div class="form-field"><label>Ketersediaan</label><input type="hidden" name="availability" value="'+esc(p.availability||"in_stock")+'"><button type="button" class="secondary-btn" data-picker="availability">Tersedia</button></div><div class="form-field"><label>Kondisi</label><input type="hidden" name="condition" value="'+esc(p.condition||"new")+'"><button type="button" class="secondary-btn" data-picker="condition">Baru</button></div><div class="form-field full"><label>Deskripsi</label><textarea name="description">'+esc(p.description)+'</textarea></div><div class="form-field full"><label>Link</label><input name="link" type="url" value="'+esc(p.link||"")+'"></div>';
+      const sharedFields='<div class="form-field full"><label>Nama Produk *</label><input name="title" required value="'+esc(p.title)+'"></div><div class="form-field"><label>Brand</label><input name="brand" value="'+esc(p.brand)+'"></div>'+renderProductTypeField(p.product_type)+'<div class="form-field"><label>Ketersediaan</label><input type="hidden" name="availability" value="'+esc(p.availability||"in_stock")+'"><button type="button" class="secondary-btn" data-picker="availability">Tersedia</button></div><div class="form-field"><label>Kondisi</label><input type="hidden" name="condition" value="'+esc(p.condition||"new")+'"><button type="button" class="secondary-btn" data-picker="condition">Baru</button></div><div class="form-field full"><label>Deskripsi</label><textarea name="description">'+esc(p.description)+'</textarea></div><div class="form-field full"><label>Link</label><input name="link" type="url" value="'+esc(p.link||"")+'"></div>';
       const conflictMarkup=derived.conflicts.map((conflict,index)=>{
         const message=conflict.type==="color-image"?"Gambar Color "+conflict.label+" berbeda pada record existing.":conflict.type==="size-price"?"Harga Size "+conflict.label+" berbeda pada record existing.":"Kombinasi "+conflict.label+" terduplikasi pada record existing.";
         return '<div class="variant-conflict" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #7c5b25"><span>'+esc(message)+'</span><button type="button" class="secondary-btn" data-resolve-conflict="'+index+'" style="min-height:32px;padding:0 8px;white-space:nowrap">Gunakan nilai</button></div>';
@@ -506,6 +529,7 @@
       const markup='<form class="standalone-form" id="unifiedProductForm"><div class="modal-title">Product Information</div><div class="form-grid">'+sharedFields+'</div><div class="variant-draft-section"><div class="variant-draft-heading"><strong>Color</strong><button type="button" class="variant-add-btn" id="addColorDraft">+ Add</button></div><div id="colorDraftList">'+colorMarkup+'</div></div><div class="variant-draft-section"><div class="variant-draft-heading"><strong>Size & Pricing</strong><button type="button" class="variant-add-btn" id="addSizeDraft">+ Add</button></div><div id="sizeDraftList">'+sizeMarkup+'</div></div>'+(conflictMarkup?'<div class="inline-alert" style="margin:12px 0">Terdapat konflik data existing. Periksa nilai yang ditampilkan, lalu konfirmasi setiap konflik sebelum menyimpan.'+conflictMarkup+'</div>':'')+'</form>';
       const actions='<button type="button" class="secondary-btn" id="cancelUnifiedProduct">Batal</button><button type="submit" form="unifiedProductForm" class="primary-btn">Simpan</button>';
       openStandalonePage("Edit Product",markup,actions);
+      bindProductTypeField(el("unifiedProductForm"));
       bindChoiceField("availability",p.availability,[{value:"in_stock",label:"Tersedia"},{value:"out_of_stock",label:"Habis"},{value:"preorder",label:"Pre-order"}]);
       bindChoiceField("condition",p.condition,[{value:"new",label:"Baru"},{value:"refurbished",label:"Refurbished"},{value:"used",label:"Bekas"}]);
       const form=el("unifiedProductForm"),colorList=el("colorDraftList"),sizeList=el("sizeDraftList");
@@ -541,7 +565,7 @@
       form.onsubmit=async event=>{
         event.preventDefault();
         const button=el("standalonePages").querySelector('[form="unifiedProductForm"][type="submit"]');if(!button)return;
-        const fd=new FormData(form),shared={title:String(fd.get("title")||"").trim(),brand:String(fd.get("brand")||"").trim()||null,product_type:String(fd.get("product_type")||"").trim()||null,availability:String(fd.get("availability")||"in_stock"),condition:String(fd.get("condition")||"new"),description:String(fd.get("description")||"").trim()||null,link:String(fd.get("link")||"").trim()||null};
+        const fd=new FormData(form),shared={title:String(fd.get("title")||"").trim(),brand:String(fd.get("brand")||"").trim()||null,product_type:productTypeValue(fd)||null,availability:String(fd.get("availability")||"in_stock"),condition:String(fd.get("condition")||"new"),description:String(fd.get("description")||"").trim()||null,link:String(fd.get("link")||"").trim()||null};
         const colorChanges=Array.from(colorList.querySelectorAll(".variant-draft-row")).map(row=>({
           color:String(row.querySelector('[data-field="color"]').value||"").trim(),
           sourceIds:JSON.parse(row.dataset.sourceIds||"[]"),
@@ -605,14 +629,16 @@
     }
     function productForm(group=null){
       if(group){unifiedProductForm(group);return;}
-      const markup='<form class="standalone-form" id="productForm"><div class="modal-title">Tambah Produk</div><div class="form-grid"><div class="form-field full"><label>Nama Produk *</label><input name="title" required></div><div class="form-field"><label>Brand</label><input name="brand"></div><div class="form-field"><label>Kategori</label><input name="product_type"></div><div class="form-field"><label>Harga</label><input name="price" type="number" min="0"></div><div class="form-field"><label>Harga Promo</label><input name="sale_price" type="number" min="0"></div><div class="form-field"><label>Ketersediaan</label><input type="hidden" name="availability" value="in_stock"><button type="button" class="secondary-btn" data-picker="availability">Tersedia</button></div><div class="form-field"><label>Kondisi</label><input type="hidden" name="condition" value="new"><button type="button" class="secondary-btn" data-picker="condition">Baru</button></div><div class="form-field full"><label>Deskripsi</label><textarea name="description"></textarea></div><div class="form-field full"><label>URL Gambar</label><input name="image_link" type="url"></div><div class="form-field"><label>Warna</label><input name="color"></div><div class="form-field"><label>Ukuran</label><input name="size"></div><div class="form-field full"><label>Stok</label><input name="quantity_to_sell_on_facebook" type="number" min="0" value="0"></div></div></form>';
+      const markup='<form class="standalone-form" id="productForm"><div class="modal-title">Tambah Produk</div><div class="form-grid"><div class="form-field full"><label>Nama Produk *</label><input name="title" required></div><div class="form-field"><label>Brand</label><input name="brand"></div>'+renderProductTypeField()+'<div class="form-field"><label>Harga</label><input name="price" type="number" min="0"></div><div class="form-field"><label>Harga Promo</label><input name="sale_price" type="number" min="0"></div><div class="form-field"><label>Ketersediaan</label><input type="hidden" name="availability" value="in_stock"><button type="button" class="secondary-btn" data-picker="availability">Tersedia</button></div><div class="form-field"><label>Kondisi</label><input type="hidden" name="condition" value="new"><button type="button" class="secondary-btn" data-picker="condition">Baru</button></div><div class="form-field full"><label>Deskripsi</label><textarea name="description"></textarea></div><div class="form-field full"><label>URL Gambar</label><input name="image_link" type="url"></div><div class="form-field"><label>Warna</label><input name="color"></div><div class="form-field"><label>Ukuran</label><input name="size"></div><div class="form-field full"><label>Stok</label><input name="quantity_to_sell_on_facebook" type="number" min="0" value="0"></div></div></form>';
       const actions='<button type="button" class="secondary-btn" id="cancelProduct">Batal</button><button type="submit" form="productForm" class="primary-btn">Simpan</button>';
       openStandalonePage("Tambah Produk",markup,actions);
+      bindProductTypeField(el("productForm"));
       bindChoiceField("availability","in_stock",[{value:"in_stock",label:"Tersedia"},{value:"out_of_stock",label:"Habis"},{value:"preorder",label:"Pre-order"}]);
       bindChoiceField("condition","new",[{value:"new",label:"Baru"},{value:"refurbished",label:"Refurbished"},{value:"used",label:"Bekas"}]);
       el("cancelProduct").onclick=closeStandalonePage;
       el("productForm").onsubmit=async e=>{
         e.preventDefault();const fd=new FormData(e.currentTarget),v=Object.fromEntries(fd.entries());
+        v.product_type=productTypeValue(fd)||null;delete v.product_type_new;
         ["price","sale_price","quantity_to_sell_on_facebook"].forEach(k=>v[k]=v[k]===""?null:Number(v[k]));
         v.link="https://wa.me/";v.item_group_id=null;
         const b=el("standalonePages").querySelector('[form="productForm"][type="submit"]');b.disabled=true;
