@@ -407,15 +407,67 @@
         const image=p.image_link?'<img class="product-image" loading="lazy" src="'+esc(p.image_link)+'" alt="'+esc(p.title)+'">':'<div class="product-image" style="display:grid;place-items:center"><i data-lucide="image"></i></div>';
         const status=p.availability==="in_stock"?"Tersedia":p.availability==="out_of_stock"?"Habis":"Pre-order";
         const cls=p.availability==="in_stock"?"success":p.availability==="out_of_stock"?"danger":"warning";
-        c.innerHTML=image+'<div class="product-content"><div class="product-name">'+esc(p.title)+'</div><div class="muted">'+esc(p.brand||p.product_type||"")+' · '+group.rows.length+' varian</div><div class="product-price">'+money(p.sale_price||p.price)+'</div><span class="status-pill '+cls+'">'+status+'</span><div class="card-actions"><button class="secondary-btn" data-edit>Edit</button><button class="danger-btn" data-delete>Hapus</button></div></div>';
+        c.innerHTML=image+'<div class="product-content"><div class="product-name">'+esc(p.title)+'</div><div class="muted">'+esc(p.brand||p.product_type||"")+' · '+group.rows.length+' varian</div><div class="product-price">'+money(p.sale_price||p.price)+'</div><span class="status-pill '+cls+'">'+status+'</span><div class="card-actions"><button class="secondary-btn" data-detail>Varian</button><button class="secondary-btn" data-edit>Edit Group</button></div></div>';
+        c.querySelector("[data-detail]").onclick=()=>productGroupDetail(group);
         c.querySelector("[data-edit]").onclick=()=>productForm(group);
-        c.querySelector("[data-delete]").onclick=()=>deleteGroup(group);
         root.append(c);
       });
       el("productPagination").innerHTML='<button class="secondary-btn" id="prevProducts" '+(state.productPage===0?"disabled":"")+'>Sebelumnya</button><span class="muted">Halaman '+(state.productPage+1)+' / '+totalPages+' · '+data.length+' group</span><button class="secondary-btn" id="nextProducts" '+(state.productPage>=totalPages-1?"disabled":"")+'>Berikutnya</button>';
       el("prevProducts").onclick=()=>{state.productPage--;renderProducts();};
       el("nextProducts").onclick=()=>{state.productPage++;renderProducts();};
       icons();
+    }
+    function productGroupDetail(group){
+      const rows=group.rows||[];
+      const variantCards=rows.map(v=>{
+        const main=v.image_link?'<img class="product-image" loading="lazy" src="'+esc(v.image_link)+'" alt="'+esc(group.p.title)+'">':'';
+        const extra=v.additional_image_link?'<img class="product-image" loading="lazy" src="'+esc(v.additional_image_link)+'" alt="Gambar tambahan '+esc(group.p.title)+'">':'';
+        return '<article class="product-card">'+main+extra+'<div class="product-content"><div class="product-name">'+esc(v.color||"Warna belum diisi")+' · '+esc(v.size||"Ukuran belum diisi")+'</div><div class="product-price">'+money(v.sale_price??v.price)+'</div><div class="muted">Harga normal: '+money(v.price)+' · Promo: '+(v.sale_price==null?"—":money(v.sale_price))+'</div><div class="card-actions"><button class="secondary-btn" data-edit-variant="'+esc(v.id)+'">Edit</button><button class="danger-btn" data-delete-variant="'+esc(v.id)+'">Hapus</button></div></div></article>';
+      }).join("");
+      const addButton=group.item_group_id?'<button type="button" class="primary-btn" id="addVariant">Tambah Variant</button>':"";
+      const content='<div class="standalone-form"><div class="modal-title">'+esc(group.p.title)+'</div><div class="muted">'+rows.length+' variant · '+esc(group.item_group_id||"Produk individual")+'</div><div class="product-grid" style="padding:12px 0">'+(variantCards||'<div class="empty">Belum ada variant.</div>')+'</div></div>';
+      openStandalonePage("Product Variants",content,addButton+'<button type="button" class="secondary-btn" id="closeProductGroup">Tutup</button>');
+      el("closeProductGroup").onclick=closeStandalonePage;
+      if(group.item_group_id)el("addVariant").onclick=()=>variantForm(group);
+      el("standalonePages").querySelectorAll("[data-edit-variant]").forEach(button=>button.onclick=()=>variantForm(group,rows.find(v=>String(v.id)===button.dataset.editVariant)));
+      el("standalonePages").querySelectorAll("[data-delete-variant]").forEach(button=>button.onclick=()=>deleteVariant(button.dataset.deleteVariant,group));
+      icons();
+    }
+    function variantForm(group,variant=null){
+      if(!variant&&!group.item_group_id){notice("Produk individual tidak memiliki Product Group untuk menambahkan variant.");return;}
+      const v=variant||{};
+      const fields=['<div class="form-field"><label>Warna</label><input name="color" value="'+esc(v.color)+'"></div>','<div class="form-field"><label>Ukuran</label><input name="size" value="'+esc(v.size)+'"></div>','<div class="form-field full"><label>URL Gambar Utama</label><input name="image_link" type="url" value="'+esc(v.image_link)+'"></div>','<div class="form-field full"><label>URL Gambar Tambahan</label><input name="additional_image_link" type="url" value="'+esc(v.additional_image_link)+'"></div>','<div class="form-field"><label>Harga</label><input name="price" type="number" min="0" step="any" value="'+esc(v.price)+'"></div>','<div class="form-field"><label>Harga Promo</label><input name="sale_price" type="number" min="0" step="any" value="'+esc(v.sale_price)+'"></div>'].join("");
+      const markup='<form class="standalone-form" id="variantForm"><div class="modal-title">'+(variant?"Edit Variant":"Tambah Variant")+'</div><div class="form-grid">'+fields+'</div></form>';
+      const actions='<button type="button" class="secondary-btn" id="cancelVariant">Batal</button><button type="submit" form="variantForm" class="primary-btn">Simpan</button>';
+      openStandalonePage(variant?"Edit Variant":"Tambah Variant",markup,actions);
+      el("cancelVariant").onclick=closeStandalonePage;
+      el("variantForm").onsubmit=async event=>{
+        event.preventDefault();
+        const fd=new FormData(event.currentTarget),payload={};
+        ["color","size","image_link","additional_image_link"].forEach(key=>payload[key]=String(fd.get(key)||"").trim()||null);
+        ["price","sale_price"].forEach(key=>{const raw=String(fd.get(key)||"").trim();payload[key]=raw===""?null:Number(raw);});
+        if(["price","sale_price"].some(key=>payload[key]!==null&&!Number.isFinite(payload[key]))){notice("Harga harus berupa angka yang valid.");return;}
+        const button=el("standalonePages").querySelector('[form="variantForm"][type="submit"]');
+        button.disabled=true;
+        try{
+          let result;
+          if(variant)result=await supabase.from("hypebrand_produk").update(payload).eq("id",variant.id);
+          else result=await supabase.from("hypebrand_produk").insert({...payload,item_group_id:group.item_group_id,title:group.p.title,brand:group.p.brand,product_type:group.p.product_type,availability:group.p.availability,condition:group.p.condition,link:group.p.link,description:group.p.description,quantity_to_sell_on_facebook:0});
+          if(result.error)throw result.error;
+          closeStandalonePage();
+          notice(variant?"Variant diperbarui.":"Variant ditambahkan.");
+          await loadProducts(true);
+        }catch(error){button.disabled=false;notice("Gagal menyimpan variant: "+(error.message||error));}
+      };
+    }
+    async function deleteVariant(id,group){
+      if(!confirm("Hapus variant ini saja?"))return;
+      const {error}=await supabase.from("hypebrand_produk").delete().eq("id",id);
+      if(error){notice("Gagal menghapus variant: "+error.message);return;}
+      notice("Variant dihapus.");
+      await loadProducts(true);
+      const refreshed=groups().find(item=>group.item_group_id?item.item_group_id===group.item_group_id:String(item.p.id)===String(group.p.id));
+      if(refreshed)productGroupDetail(refreshed);else closeStandalonePage();
     }
     function bindChoiceField(name,value,options){
       const form=el("productForm"),input=form.elements[name],button=form.querySelector('[data-picker="'+name+'"]');
