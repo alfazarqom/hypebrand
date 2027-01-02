@@ -17,7 +17,7 @@
     .app{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#f7f8fa;position:relative;box-shadow:0 0 24px #00000012;padding-bottom:env(safe-area-inset-bottom)}
     .header-container{height:58px;flex:0 0 58px;display:flex;flex-direction:column;padding:8px;min-height:0}
     .bottom-container{height:58px;flex:0 0 58px;display:flex;flex-direction:column;padding:8px;min-height:0}
-    .app-header{height:auto;min-height:0;flex:1 1 auto;background:transparent;color:#075e54;display:flex;align-items:center;justify-content:space-between;padding:0}
+    .app-header{height:auto;min-height:0;flex:1 1 auto;background:#075e54;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0}
     .app-header[hidden]{display:none!important}
     .brand{font-size:18px;font-weight:700;letter-spacing:.2px}.sub-brand{font-size:11px;opacity:.78;margin-top:2px}
     .connection{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.9}.dot{width:7px;height:7px;border-radius:50%;background:#fbbf24}.dot.online{background:#4ade80}
@@ -26,18 +26,18 @@
     .page{display:none;min-height:100%;flex-direction:column}
     .page.active{display:flex}
     .detail{display:none;flex:1;min-height:0;flex-direction:column;background:transparent}
-    .detail-header{height:auto;min-height:0;flex:1 1 auto;background:transparent;color:#075e54;display:flex;align-items:center;gap:10px;padding:0}
-    .chat-list{flex:0 0 auto;overflow:visible;background:transparent}
+    .detail-header{height:auto;min-height:0;flex:1 1 auto;background:#075e54;color:#fff;display:flex;align-items:center;gap:10px;padding:0}
+    .chat-list{flex:0 0 auto;overflow:visible;background:#fff}
 
     .detail-header[hidden],.bottom-action[hidden],.bottom-nav[hidden]{display:none!important}
     .bottom-action{height:auto;min-height:0;flex:1 1 auto}
-    .bottom-nav{height:auto;min-height:0;flex:1 1 auto;display:flex;align-items:center;justify-content:space-around;background:transparent;border-top:1px solid #e9edef;padding:0}
+    .bottom-nav{height:auto;min-height:0;flex:1 1 auto;display:flex;align-items:center;justify-content:space-around;background:#fff;border-top:1px solid #e9edef;padding:0}
     .nav-item{flex:1;height:100%;border:0;background:transparent;color:#667781;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px}
     .nav-item.active{color:#075e54;font-weight:700}
     .nav-icon{width:20px;height:20px;display:grid;place-items:center}.nav-icon svg{width:20px;height:20px}
     .placeholder-page{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;color:#667781}
     .placeholder-page strong{display:block;color:#111b21;font-size:16px;margin-bottom:6px}
-    .toolbar{padding:12px 16px;background:transparent;border-bottom:1px solid #e9edef;flex:0 0 auto}
+    .toolbar{padding:12px 16px;background:#fff;border-bottom:1px solid #e9edef;flex:0 0 auto}
     .search{width:100%;height:44px;border:0;border-radius:12px;background:#eef1f3;padding:0 13px;outline:none;font-size:14px}
     .filters{display:flex;gap:8px;margin-top:10px}
     .filter{border:0;border-radius:18px;background:#eef1f3;color:#54656f;padding:7px 13px;font-size:12px}
@@ -48,7 +48,7 @@
     .chat-info{min-width:0;flex:1}.chat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.chat-name{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-time{font-size:10px;color:#667781;white-space:nowrap}.chat-preview{font-size:12px;color:#667781;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.unread-dot{width:8px;height:8px;background:#25d366;border-radius:50%;flex:0 0 8px}
     .empty{padding:34px 20px;text-align:center;color:#667781;font-size:13px}
 
-    .back{border:0;background:transparent;color:#075e54;font-size:25px;width:32px;padding:0}.detail-avatar{width:40px;height:40px;border-radius:50%;background:transparent;color:#075e54;display:grid;place-items:center;font-weight:700}.detail-contact{min-width:0}.detail-name{font-size:14px;font-weight:650}.detail-number{font-size:11px;opacity:.78;margin-top:2px}
+    .back{border:0;background:transparent;color:#fff;font-size:25px;width:32px;padding:0}.detail-avatar{width:40px;height:40px;border-radius:50%;background:transparent;color:#075e54;display:grid;place-items:center;font-weight:700}.detail-contact{min-width:0}.detail-name{font-size:14px;font-weight:650}.detail-number{font-size:11px;opacity:.78;margin-top:2px}
     .messages{flex:1;min-height:0;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:7px;background:transparent}
     .bubble{max-width:86%;padding:8px 9px 6px;border-radius:9px;box-shadow:0 1px 1px #00000012;font-size:13px;line-height:1.42;overflow-wrap:anywhere;white-space:pre-wrap}
     .bubble.in{align-self:flex-start;background:#fff;border-top-left-radius:3px}.bubble.out{align-self:flex-end;background:#d9fdd3;border-top-right-radius:3px}
@@ -118,7 +118,7 @@
     const supabaseUrl = "https://mvwflakurihhakdrlteg.supabase.co";
     const supabasePublishedKey = "sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd";
     const supabase = window.supabase?.createClient ? window.supabase.createClient(supabaseUrl, supabasePublishedKey) : null;
-    const state = { messages:new Map(), selectedWaId:null, page:"chat", filter:"all", search:"", channel:null, loading:false, mediaCache:new Map(), mediaPending:new Set(), mediaFailed:new Set(), products:[], productPage:0, productFilter:"all", productSearch:"", orders:[], orderFilter:"all", orderSearch:"", favorites:new Set() };
+    const state = { messages:new Map(), selectedWaId:null, page:"chat", filter:"all", search:"", channel:null, loading:false, mediaCache:new Map(), mediaPending:new Set(), mediaFailed:new Set(), readChats:new Set(), products:[], productPage:0, productFilter:"all", productSearch:"", orders:[], orderFilter:"all", orderSearch:"", favorites:new Set() };
     const el = (id) => document.getElementById(id);
     const escapeText = (value) => String(value ?? "");
     const messageDate = (message) => {
@@ -152,7 +152,7 @@
       }
       return [...groups.values()].map(group => {
         const last = group.messages[group.messages.length-1];
-        return {...group,last,needsReply:!isOutbound(last)};
+        return {...group,last,needsReply:!isOutbound(last),unread:group.messages.some(message=>!isOutbound(message)&&String(message.status||"").toLowerCase()!=="read")};
       }).sort((a,b) => messageTime(b.last) - messageTime(a.last));
     };
     function renderChatList(){
@@ -161,7 +161,7 @@
       const query = state.search.trim().toLowerCase();
       const items = conversations().filter(chat => {
         const matches = !query || chat.name.toLowerCase().includes(query) || chat.waId.toLowerCase().includes(query) || String(chat.last.message || "").toLowerCase().includes(query);
-        return matches && (state.filter==="all" || (state.filter==="unread"&&chat.needsReply) || (state.filter==="groups"&&chat.waId.endsWith("@g.us")) || (state.filter==="favorites"&&state.favorites.has(chat.waId)));
+        return matches && (state.filter==="all" || (state.filter==="unread"&&chat.unread&&!state.readChats.has(chat.waId)) || (state.filter==="groups"&&chat.waId.endsWith("@g.us")) || (state.filter==="favorites"&&state.favorites.has(chat.waId)));
       });
       if (!items.length){ const empty=document.createElement("div"); empty.className="empty"; empty.textContent=state.messages.size ? "Tidak ada percakapan yang cocok." : "Belum ada pesan WhatsApp."; list.append(empty); return; }
       for (const chat of items){
@@ -176,8 +176,11 @@
         const prefix=isOutbound(chat.last) ? "Anda: " : "";
         preview.textContent=prefix+(chat.last.message || (chat.last.message_type ? "["+chat.last.message_type+"]" : "Pesan"));
         info.append(top,preview); button.append(avatar,info);
-        if(chat.needsReply){const unread=document.createElement("span");unread.className="unread-dot";button.append(unread);}
-        button.addEventListener("click",()=>openConversation(chat.waId));
+        if(chat.unread&&!state.readChats.has(chat.waId)){const unread=document.createElement("span");unread.className="unread-dot";button.append(unread);}
+        let holdTimer=null,longPressed=false;
+        button.addEventListener("pointerdown",()=>{longPressed=false;holdTimer=setTimeout(()=>{longPressed=true;if(state.favorites.has(chat.waId))state.favorites.delete(chat.waId);else state.favorites.add(chat.waId);renderChatList();},550);});
+        ["pointerup","pointerleave","pointercancel"].forEach(type=>button.addEventListener(type,()=>clearTimeout(holdTimer)));
+        button.addEventListener("click",()=>{if(longPressed){longPressed=false;return;}openConversation(chat.waId);});
         list.append(button);
       }
     }
@@ -263,7 +266,8 @@
       if(page==="chat")renderChatList();if(page==="products")loadProducts(true);if(page==="orders")loadOrders();if(page==="settings")el("settingsConnection").textContent=state.channel?"Realtime aktif":"Memeriksa koneksi";
     }
     function openConversation(waId){
-      state.selectedWaId=waId;state.page="detail";
+      history.pushState({hypebrandPage:"detail",waId},"","#chat/"+encodeURIComponent(waId));
+      state.readChats.add(waId);state.selectedWaId=waId;state.page="detail";
       const chat=conversations().find(item=>item.waId===waId);
       el("detailName").textContent=chat?.name || waId;
       el("detailNumber").textContent=waId;
@@ -277,7 +281,7 @@
       el("detailHeader").hidden=false;
       el("composer").hidden=false;
       el("bottomNav").hidden=true;
-      renderMessages();el("messageInput").focus();
+      renderMessages();
     }
     function closeConversation(){setPage("chat");}
     function upsertMessage(message){
@@ -333,7 +337,8 @@
     function attachmentSheet(){el("sheetRoot").innerHTML='<div class="sheet-backdrop" id="attachmentBackdrop"><div class="bottom-sheet"><div class="modal-title">Kirim lampiran</div><button class="sheet-option" data-kind="image">Gambar melalui URL</button><button class="sheet-option" data-kind="document">Dokumen melalui URL</button><button class="sheet-option" data-kind="interactive">Pesan interaktif</button><button class="sheet-option" id="closeSheet">Batal</button></div></div>';const close=()=>el("sheetRoot").replaceChildren();el("closeSheet").onclick=close;el("attachmentBackdrop").onclick=e=>{if(e.target.id==="attachmentBackdrop")close();};el("sheetRoot").querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{const kind=b.dataset.kind;close();attachmentForm(kind);});}
     function attachmentForm(kind){const fields=kind==="interactive"?'<div class="form-field full"><label>Isi pesan</label><textarea name="body" required></textarea></div><div class="form-field full"><label>Pilihan tombol, pisahkan dengan koma</label><input name="labels" required></div>':'<div class="form-field full"><label>URL publik</label><input name="link" type="url" required></div>';el("modalRoot").innerHTML='<div class="modal-backdrop" id="attachmentModalBackdrop"><form class="modal" id="attachmentForm"><div class="modal-title">Lampiran</div><div class="form-grid">'+fields+'</div><div class="modal-actions"><button type="button" class="secondary-btn" id="cancelAttach">Batal</button><button type="submit" class="primary-btn">Kirim</button></div></form></div>';el("cancelAttach").onclick=()=>el("modalRoot").replaceChildren();el("attachmentForm").onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.currentTarget),b=e.currentTarget.querySelector('[type="submit"]');b.disabled=true;try{if(kind==="interactive"){const labels=String(fd.get("labels")).split(",").map(x=>x.trim()).filter(Boolean).slice(0,3);if(!labels.length)throw new Error("Masukkan pilihan tombol.");await sendPayload({to:state.selectedWaId,type:"interactive",interactive:{type:"button",body:{text:String(fd.get("body"))},action:{buttons:labels.map((title,i)=>({type:"reply",reply:{id:"option_"+(i+1),title}}))}}});}else{const link=String(fd.get("link"));new URL(link);await sendPayload({to:state.selectedWaId,type:kind,[kind]:{link}});}el("modalRoot").replaceChildren();notice("Pesan berhasil dikirim.");}catch(err){b.disabled=false;notice("Gagal mengirim: "+(err.message||err));}};}
     el("backButton").addEventListener("click",closeConversation);
-    document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>setPage(button.dataset.page)));
+    document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>{history.pushState({hypebrandPage:button.dataset.page},"","#"+button.dataset.page);setPage(button.dataset.page);}));
+    window.addEventListener("popstate",event=>{if(state.selectedWaId){closeConversation();return;}setPage(event.state?.hypebrandPage||"chat");});
     el("searchInput").addEventListener("input",event=>{state.search=event.target.value;renderChatList();});
     el("productSearch").addEventListener("input",e=>{state.productSearch=e.target.value;renderProducts();});
     el("productFilters").addEventListener("click",e=>{const b=e.target.closest("[data-product-filter]");if(!b)return;state.productFilter=b.dataset.productFilter;el("productFilters").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));renderProducts();});
