@@ -5,4 +5,4 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.hypebrand-whatsapp-media]
-verify_jwt = false
+verify_jwt = false\n\n[functions.hypebrand-whatsapp-upload]\nverify_jwt = false\n
