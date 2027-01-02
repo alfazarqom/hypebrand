@@ -10,7 +10,7 @@ test("derives unique Color and Size attributes from combination rows", () => {
   const result = deriveVariantAttributes([
     { id: "v1", color: " Black ", size: "S", image_link: "/black.jpg", additional_image_link: "/b1.jpg", price: 100, sale_price: 90 },
     { id: "v2", color: "black", size: "M", image_link: "/black.jpg", additional_image_link: "/b1.jpg", price: 100, sale_price: 90 },
-    { id: "v3", color: "White", size: "S", image_link: "/white.jpg", additional_image_link: null, price: 110, sale_price: 95 }
+    { id: "v3", color: "White", size: "S", image_link: "/white.jpg", additional_image_link: null, price: 100, sale_price: 90 }
   ]);
   assert.equal(result.colors.length, 2);
   assert.equal(result.sizes.length, 2);
@@ -22,7 +22,8 @@ test("derives unique Color and Size attributes from combination rows", () => {
 test("reports conflicting shared Color images and Size prices", () => {
   const result = deriveVariantAttributes([
     { id: "v1", color: "Black", size: "S", image_link: "/a.jpg", price: 100, sale_price: 90 },
-    { id: "v2", color: "black", size: "M", image_link: "/b.jpg", price: 120, sale_price: 100 }
+    { id: "v2", color: "black", size: "M", image_link: "/b.jpg", price: 100, sale_price: 90 },
+    { id: "v3", color: "White", size: "S", image_link: "/white.jpg", price: 120, sale_price: 100 }
   ]);
   assert.ok(result.conflicts.some(item => item.type === "color-image"));
   assert.ok(result.conflicts.some(item => item.type === "size-price"));
