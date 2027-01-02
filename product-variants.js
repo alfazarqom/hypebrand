@@ -8,95 +8,69 @@
   const clean=value=>String(value??"").trim();
   const urls=value=>clean(value).split(",").map(item=>item.trim()).filter(Boolean).join(", ");
   const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
-
   function deriveVariantAttributes(rows){
-    const colors=new Map(),sizes=new Map(),conflicts=[],comboKeys=new Set();
-    const addConflict=(type,label,ids)=>{
-      let conflict=conflicts.find(item=>item.type===type&&item.label===label);
-      if(!conflict){conflict={type,label,ids:[]};conflicts.push(conflict);}
-      conflict.ids=[...new Set([...conflict.ids,...ids.filter(Boolean).map(String)])];
-    };
+    const colors=new Map(),sizes=new Map(),comboRows=new Map();
     for(const row of rows||[]){
-      const color=clean(row.color),size=clean(row.size),colorKey=key(color),sizeKey=key(size);
+      const color=clean(row.color),size=clean(row.size),colorKey=key(color),sizeKey=key(size),id=String(row.id??"");
       if(colorKey){
-        const value={color,image_link:clean(row.image_link)||null,additional_image_link:urls(row.additional_image_link)||null};
-        const current=colors.get(colorKey);
-        if(!current)colors.set(colorKey,{...value,sourceIds:row.id?[String(row.id)]:[]});
-        else{
-          if(!same(current.image_link,value.image_link)||!same(current.additional_image_link,value.additional_image_link))
-            addConflict("color-image",current.color,[...current.sourceIds,row.id].filter(Boolean));
-          if(row.id)current.sourceIds.push(String(row.id));
-        }
+        const value={image_link:clean(row.image_link)||null,additional_image_link:urls(row.additional_image_link)||null};
+        let current=colors.get(colorKey);
+        if(!current){current={color,image_link:value.image_link,additional_image_link:value.additional_image_link,sourceIds:[],imageOptions:[]};colors.set(colorKey,current);}
+        if(id)current.sourceIds.push(id);
+        const option=current.imageOptions.find(item=>same(item.value,value));
+        if(option){if(id)option.sourceIds.push(id);}else current.imageOptions.push({value,sourceIds:id?[id]:[]});
       }
       if(sizeKey){
-        const value={size,price:row.price===""||row.price===undefined?null:row.price,sale_price:row.sale_price===""||row.sale_price===undefined?null:row.sale_price};
-        const current=sizes.get(sizeKey);
-        if(!current)sizes.set(sizeKey,{...value,sourceIds:row.id?[String(row.id)]:[]});
-        else{
-          if(!same(current.price,value.price)||!same(current.sale_price,value.sale_price))
-            addConflict("size-price",current.size,[...current.sourceIds,row.id].filter(Boolean));
-          if(row.id)current.sourceIds.push(String(row.id));
-        }
+        const value={price:row.price===""||row.price===undefined?null:row.price,sale_price:row.sale_price===""||row.sale_price===undefined?null:row.sale_price};
+        let current=sizes.get(sizeKey);
+        if(!current){current={size,price:value.price,sale_price:value.sale_price,sourceIds:[],priceOptions:[]};sizes.set(sizeKey,current);}
+        if(id)current.sourceIds.push(id);
+        const option=current.priceOptions.find(item=>same(item.value,value));
+        if(option){if(id)option.sourceIds.push(id);}else current.priceOptions.push({value,sourceIds:id?[id]:[]});
       }
       if(colorKey&&sizeKey){
-        const combo=colorKey+"::"+sizeKey;
-        if(comboKeys.has(combo))addConflict("duplicate-combination",color+" / "+size,[row.id].filter(Boolean));
-        comboKeys.add(combo);
+        const comboKey=colorKey+"::"+sizeKey;
+        if(!comboRows.has(comboKey))comboRows.set(comboKey,{label:color+" / "+size,rows:[]});
+        comboRows.get(comboKey).rows.push(row);
       }
     }
-    return {colors:[...colors.values()],sizes:[...sizes.values()],conflicts};
+    const conflicts=[];
+    for(const item of colors.values())if(item.imageOptions.length>1)conflicts.push({type:"color-image",label:item.color,options:item.imageOptions.map(option=>({value:option.value,sourceIds:option.sourceIds,label:[option.value.image_link||"Tanpa Image Link",option.value.additional_image_link||"Tanpa Additional Image"].join(" · ")}))});
+    for(const item of sizes.values())if(item.priceOptions.length>1)conflicts.push({type:"size-price",label:item.size,options:item.priceOptions.map(option=>({value:option.value,sourceIds:option.sourceIds,label:"Price: "+(option.value.price??"—")+" · Sale: "+(option.value.sale_price??"—")}))});
+    for(const [comboKey,item] of comboRows)if(item.rows.length>1)conflicts.push({type:"duplicate-combination",label:item.label,comboKey,options:item.rows.map(row=>({value:String(row.id),sourceIds:[String(row.id)],label:"Pertahankan record "+String(row.id)}))});
+    return {colors:[...colors.values()].map(({imageOptions,...item})=>item),sizes:[...sizes.values()].map(({priceOptions,...item})=>item),conflicts};
   }
-
   function validateVariantDraft(colors,sizes){
-    if(!colors?.length)return {error:"Tambahkan minimal satu Color."};
-    if(!sizes?.length)return {error:"Tambahkan minimal satu Size."};
-    const colorKeys=colors.map(item=>key(item.color));
+    const colorList=colors||[],sizeList=sizes||[],colorKeys=colorList.map(item=>key(item.color));
     if(colorKeys.some(value=>!value))return {error:"Nama Color wajib diisi."};
     if(new Set(colorKeys).size!==colorKeys.length)return {error:"Nama Color tidak boleh duplikat."};
-    const sizeKeys=sizes.map(item=>key(item.size));
+    const sizeKeys=sizeList.map(item=>key(item.size));
     if(sizeKeys.some(value=>!value))return {error:"Nama Size wajib diisi."};
     if(new Set(sizeKeys).size!==sizeKeys.length)return {error:"Nama Size tidak boleh duplikat."};
-    for(const item of sizes){
-      for(const field of ["price","sale_price"]){
-        const raw=item[field];
-        if(raw!==null&&raw!==undefined&&raw!==""&&(!Number.isFinite(Number(raw))||Number(raw)<0))
-          return {error:"Harga Size harus berupa angka valid dan tidak negatif."};
-      }
-    }
+    for(const item of sizeList)for(const field of ["price","sale_price"]){const raw=item[field];if(raw!==null&&raw!==undefined&&raw!==""&&(!Number.isFinite(Number(raw))||Number(raw)<0))return {error:"Harga Size harus berupa angka valid dan tidak negatif."};}
     return {error:null};
   }
-
-  function buildVariantMatrix({colors,sizes,existingRows,idFactory}){
-    const rows=existingRows||[],used=new Set(),records=[],combined=new Map(),colorOnly=new Map(),sizeOnly=new Map();
-    for(const row of rows){
-      const c=key(row.color),s=key(row.size),id=String(row.id??"");
-      if(!id)continue;
-      if(c&&s){const k=c+"::"+s;if(!combined.has(k))combined.set(k,[]);combined.get(k).push(row);}
-      else if(c&&!s){if(!colorOnly.has(c))colorOnly.set(c,[]);colorOnly.get(c).push(row);}
-      else if(!c&&s){if(!sizeOnly.has(s))sizeOnly.set(s,[]);sizeOnly.get(s).push(row);}
-    }
-    for(const color of colors){
-      for(const size of sizes){
-        const c=key(color.color),s=key(size.size),comboKey=c+"::"+s;
-        const provenance=(rows||[]).find(row=>row.id&&!used.has(String(row.id))&&(color.sourceIds||[]).includes(String(row.id))&&(size.sourceIds||[]).includes(String(row.id)));
-        const match=provenance||(combined.get(comboKey)||[]).find(row=>!used.has(String(row.id)));
-        let source=match;
-        if(!source)source=(colorOnly.get(c)||[]).find(row=>!used.has(String(row.id)));
-        if(!source)source=(sizeOnly.get(s)||[]).find(row=>!used.has(String(row.id)));
-        const id=source?String(source.id):idFactory();
-        if(source)used.add(String(source.id));
-        records.push({
-          id,color:clean(color.color),size:clean(size.size),
-          image_link:clean(color.image_link)||null,
-          additional_image_link:urls(color.additional_image_link)||null,
-          price:size.price===""||size.price===undefined?null:size.price,
-          sale_price:size.sale_price===""||size.sale_price===undefined?null:size.sale_price
-        });
-      }
+  function buildVariantMatrix({colors,sizes,existingRows,idFactory,preferredIds}){
+    const colorList=colors||[],sizeList=sizes||[],rows=existingRows||[],used=new Set(),records=[],combinations=[];
+    if(!colorList.length&&!sizeList.length)combinations.push({color:null,size:null});
+    else if(!colorList.length)for(const size of sizeList)combinations.push({color:null,size});
+    else if(!sizeList.length)for(const color of colorList)combinations.push({color,size:null});
+    else for(const color of colorList)for(const size of sizeList)combinations.push({color,size});
+    for(const combo of combinations){
+      const c=key(combo.color?.color),s=key(combo.size?.size),comboKey=c+"::"+s,available=rows.filter(row=>row.id&&!used.has(String(row.id)));
+      let match=null;const preferred=preferredIds?.[comboKey];
+      if(preferred)match=available.find(row=>String(row.id)===String(preferred))||null;
+      if(!match&&c&&s)match=available.find(row=>key(row.color)===c&&key(row.size)===s)||null;
+      if(!match&&combo.color?.sourceIds?.length)match=available.find(row=>combo.color.sourceIds.includes(String(row.id)))||null;
+      if(!match&&combo.size?.sourceIds?.length)match=available.find(row=>combo.size.sourceIds.includes(String(row.id)))||null;
+      if(!match&&c)match=available.find(row=>key(row.color)===c)||null;
+      if(!match&&s)match=available.find(row=>key(row.size)===s)||null;
+      if(!match&&!c&&!s)match=available[0]||null;
+      if(match)used.add(String(match.id));
+      records.push({id:match?String(match.id):idFactory(),color:combo.color?clean(combo.color.color):null,size:combo.size?clean(combo.size.size):null,image_link:combo.color?clean(combo.color.image_link)||null:null,additional_image_link:combo.color?urls(combo.color.additional_image_link)||null:null,price:combo.size?(combo.size.price===""||combo.size.price===undefined?null:combo.size.price):null,sale_price:combo.size?(combo.size.sale_price===""||combo.size.sale_price===undefined?null:combo.size.sale_price):null});
     }
     const unassignedRows=rows.filter(row=>row.id&&!used.has(String(row.id)));
     return {records,deleteIds:unassignedRows.map(row=>String(row.id)),unassignedRows};
   }
-
   return {deriveVariantAttributes,buildVariantMatrix,validateVariantDraft,normalizeKey:key};
 });
