@@ -23,9 +23,10 @@ test("reports conflicting shared Color images and Size prices", () => {
   const result = deriveVariantAttributes([
     { id: "v1", color: "Black", size: "S", image_link: "/a.jpg", price: 100, sale_price: 90 },
     { id: "v2", color: "black", size: "M", image_link: "/b.jpg", price: 100, sale_price: 90 },
-    { id: "v3", color: "White", size: "S", image_link: "/white.jpg", price: 120, sale_price: 100 }
+    { id: "v3", color: "White", size: "S", image_link: "/white.jpg", price: 120, sale_price: 100 },
+    { id: "v4", color: "black", size: "L", image_link: "/c.jpg", price: 100, sale_price: 90 }
   ]);
-  assert.ok(result.conflicts.some(item => item.type === "color-image"));
+  assert.equal(result.conflicts.filter(item => item.type === "color-image").length, 1);
   assert.ok(result.conflicts.some(item => item.type === "size-price"));
 });
 
