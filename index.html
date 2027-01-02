@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#075e54">
+  <title>HYPEBRAND WhatsApp</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#111b21;background:#e9edef;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden}
+    body{display:flex;justify-content:center;background:#e9edef}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .app{width:100%;max-width:500px;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#f7f8fa;position:relative;box-shadow:0 0 24px #00000012}
+    .app-header{height:64px;flex:0 0 64px;background:#075e54;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+    .brand{font-size:18px;font-weight:700;letter-spacing:.2px}.sub-brand{font-size:11px;opacity:.78;margin-top:2px}
+    .connection{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.9}.dot{width:7px;height:7px;border-radius:50%;background:#fbbf24}.dot.online{background:#4ade80}
+    .main-content{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+    .toolbar{padding:12px;background:#fff;border-bottom:1px solid #e9edef;flex:0 0 auto}
+    .search{width:100%;height:40px;border:0;border-radius:9px;background:#f0f2f5;padding:0 13px;outline:none;font-size:14px}
+    .filters{display:flex;gap:8px;margin-top:10px}
+    .filter{border:0;border-radius:18px;background:#f0f2f5;color:#54656f;padding:7px 13px;font-size:12px}
+    .filter.active{background:#d9fdd3;color:#075e54;font-weight:650}
+    .chat-list{flex:1;min-height:0;overflow-y:auto;background:#fff}
+    .chat-item{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:13px 14px;border:0;border-bottom:1px solid #f0f2f5;background:#fff}
+    .chat-item:active{background:#f5f6f6}
+    .avatar{width:44px;height:44px;border-radius:50%;background:#dfe7e5;color:#075e54;display:grid;place-items:center;font-weight:700;flex:0 0 44px}
+    .chat-info{min-width:0;flex:1}.chat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.chat-name{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-time{font-size:10px;color:#667781;white-space:nowrap}.chat-preview{font-size:12px;color:#667781;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.unread-dot{width:8px;height:8px;background:#25d366;border-radius:50%;flex:0 0 8px}
+    .empty{padding:34px 20px;text-align:center;color:#667781;font-size:13px}
+    .detail{display:none;flex:1;min-height:0;flex-direction:column;background:#efeae2}
+    .detail.visible{display:flex}
+    .detail-header{height:60px;flex:0 0 60px;background:#075e54;color:white;display:flex;align-items:center;gap:10px;padding:0 12px}
+    .back{border:0;background:transparent;color:white;font-size:25px;width:32px;padding:0}.detail-avatar{width:36px;height:36px;border-radius:50%;background:#d7e4df;color:#075e54;display:grid;place-items:center;font-weight:700}.detail-contact{min-width:0}.detail-name{font-size:14px;font-weight:650}.detail-number{font-size:11px;opacity:.78;margin-top:2px}
+    .messages{flex:1;min-height:0;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:7px;background-color:#efeae2;background-image:radial-gradient(#d6cec2 0.65px,transparent .65px);background-size:13px 13px}
+    .bubble{max-width:86%;padding:8px 9px 6px;border-radius:9px;box-shadow:0 1px 1px #00000012;font-size:13px;line-height:1.42;overflow-wrap:anywhere;white-space:pre-wrap}
+    .bubble.in{align-self:flex-start;background:#fff;border-top-left-radius:3px}.bubble.out{align-self:flex-end;background:#d9fdd3;border-top-right-radius:3px}
+    .bubble-meta{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:4px;font-size:9px;color:#667781}.status-read{color:#34b7f1}.media-card{padding:10px;border-radius:7px;background:#f1f3f4;color:#54656f;font-size:12px;display:flex;align-items:center;gap:8px}
+    .composer{flex:0 0 auto;display:flex;align-items:flex-end;gap:7px;padding:9px 8px;background:#f0f2f5}
+    .attach{width:36px;height:40px;border:0;background:transparent;color:#54656f;font-size:21px}.message-input{min-width:0;flex:1;max-height:100px;min-height:40px;resize:none;border:0;border-radius:20px;background:#fff;padding:11px 14px;outline:none;font-size:13px}
+    .send{width:40px;height:40px;border:0;border-radius:50%;background:#075e54;color:#fff;font-size:17px}
+    .notice{padding:8px 12px;background:#fff4ce;color:#775b00;font-size:11px;display:none}.notice.show{display:block}
+    .loading{padding:24px;text-align:center;color:#667781;font-size:13px}
+    @media(min-width:501px){body{padding:0}.app{border-left:1px solid #dfe3e5;border-right:1px solid #dfe3e5}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div><div class="brand">HYPEBRAND</div><div class="sub-brand">WhatsApp Business</div></div>
+      <div class="connection"><span class="dot" id="connectionDot"></span><span id="connectionText">Menghubungkan</span></div>
+    </header>
+    <main class="main-content">
+      <section id="listView" style="display:flex;flex:1;min-height:0;flex-direction:column">
+        <div class="toolbar">
+          <input id="searchInput" class="search" type="search" placeholder="Cari nama atau nomor..." autocomplete="off">
+          <div class="filters">
+            <button class="filter active" data-filter="all">All</button>
+            <button class="filter" data-filter="needs-reply">Need Reply</button>
+          </div>
+        </div>
+        <div id="chatList" class="chat-list"><div class="loading">Memuat percakapan...</div></div>
+      </section>
+      <section id="detailView" class="detail">
+        <div class="detail-header">
+          <button id="backButton" class="back" aria-label="Kembali">‹</button>
+          <div id="detailAvatar" class="detail-avatar">?</div>
+          <div class="detail-contact"><div id="detailName" class="detail-name">Kontak</div><div id="detailNumber" class="detail-number"></div></div>
+        </div>
+        <div id="messageNotice" class="notice"></div>
+        <div id="messages" class="messages"></div>
+        <form id="composer" class="composer">
+          <button type="button" id="attachButton" class="attach" aria-label="Lampiran">＋</button>
+          <textarea id="messageInput" class="message-input" rows="1" placeholder="Ketik pesan" aria-label="Pesan"></textarea>
+          <button type="submit" class="send" aria-label="Kirim">➤</button>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script>
+    const supabaseUrl = "https://mvwflakurihhakdrlteg.supabase.co";
+    const supabasePublishedKey = "sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd";
+    const supabase = window.supabase.createClient(supabaseUrl, supabasePublishedKey);
+    const state = { messages:new Map(), selectedWaId:null, filter:"all", search:"", channel:null, loading:false };
+    const el = (id) => document.getElementById(id);
+    const escapeText = (value) => String(value ?? "");
+    const dateValue = (value) => value ? new Date(value) : null;
+    const formatTime = (value) => {
+      const date = dateValue(value);
+      if (!date || Number.isNaN(date.getTime())) return "";
+      const today = new Date();
+      if (date.toDateString() === today.toDateString()) return date.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+      return date.toLocaleDateString("id-ID",{day:"2-digit",month:"short"});
+    };
+    const formatMessageTime = (value) => {
+      const date = dateValue(value);
+      return date && !Number.isNaN(date.getTime()) ? date.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}) : "";
+    };
+    const isOutbound = (message) => ["outbound","outgoing"].includes(String(message.direction || "").toLowerCase());
+    const sortedMessages = () => [...state.messages.values()].sort((a,b) => new Date(a.timestamp || a.created_at || 0) - new Date(b.timestamp || b.created_at || 0));
+    const conversations = () => {
+      const groups = new Map();
+      for (const message of sortedMessages()) {
+        const waId = message.wa_id || "unknown";
+        const current = groups.get(waId) || { waId, name:message.name || waId, messages:[] };
+        if (message.name) current.name = message.name;
+        current.messages.push(message);
+        groups.set(waId,current);
+      }
+      return [...groups.values()].map(group => {
+        const last = group.messages[group.messages.length-1];
+        return {...group,last,needsReply:!isOutbound(last)};
+      }).sort((a,b) => new Date(b.last.timestamp || 0) - new Date(a.last.timestamp || 0));
+    };
+    function renderChatList(){
+      const list = el("chatList");
+      list.replaceChildren();
+      const query = state.search.trim().toLowerCase();
+      const items = conversations().filter(chat => {
+        const matches = !query || chat.name.toLowerCase().includes(query) || chat.waId.toLowerCase().includes(query) || String(chat.last.message || "").toLowerCase().includes(query);
+        return matches && (state.filter !== "needs-reply" || chat.needsReply);
+      });
+      if (!items.length){ const empty=document.createElement("div"); empty.className="empty"; empty.textContent=state.messages.size ? "Tidak ada percakapan yang cocok." : "Belum ada pesan WhatsApp."; list.append(empty); return; }
+      for (const chat of items){
+        const button=document.createElement("button"); button.className="chat-item"; button.type="button";
+        const avatar=document.createElement("div"); avatar.className="avatar"; avatar.textContent=(chat.name || chat.waId || "?").trim().charAt(0).toUpperCase();
+        const info=document.createElement("div"); info.className="chat-info";
+        const top=document.createElement("div"); top.className="chat-top";
+        const name=document.createElement("div"); name.className="chat-name"; name.textContent=chat.name || chat.waId;
+        const time=document.createElement("div"); time.className="chat-time"; time.textContent=formatTime(chat.last.timestamp);
+        top.append(name,time);
+        const preview=document.createElement("div"); preview.className="chat-preview";
+        const prefix=isOutbound(chat.last) ? "Anda: " : "";
+        preview.textContent=prefix+(chat.last.message || (chat.last.message_type ? "["+chat.last.message_type+"]" : "Pesan"));
+        info.append(top,preview); button.append(avatar,info);
+        if(chat.needsReply){const unread=document.createElement("span");unread.className="unread-dot";button.append(unread);}
+        button.addEventListener("click",()=>openConversation(chat.waId));
+        list.append(button);
+      }
+    }
+    function renderMessages(){
+      const container=el("messages"); container.replaceChildren();
+      const items=sortedMessages().filter(message => (message.wa_id || "unknown") === state.selectedWaId);
+      if(!items.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Belum ada pesan.";container.append(empty);return;}
+      for(const message of items){
+        const bubble=document.createElement("div");bubble.className="bubble "+(isOutbound(message)?"out":"in");
+        if(message.message){const content=document.createElement("div");content.textContent=message.message;bubble.append(content);}
+        else if(message.media_id || ["image","document","video","audio","sticker"].includes(message.message_type)){
+          const media=document.createElement("div");media.className="media-card";
+          media.textContent=(message.message_type || "Media").toUpperCase()+" · Media Meta";
+          bubble.append(media);
+        }else{const content=document.createElement("div");content.textContent="Pesan "+(message.message_type || "tidak didukung");bubble.append(content);}
+        const meta=document.createElement("div");meta.className="bubble-meta";
+        const time=document.createElement("span");time.textContent=formatMessageTime(message.timestamp);
+        meta.append(time);
+        if(isOutbound(message)){const status=document.createElement("span");status.textContent=message.status==="read"?"✓✓":message.status==="delivered"?"✓✓":message.status==="failed"?"!":"✓";if(message.status==="read")status.className="status-read";meta.append(status);}
+        bubble.append(meta);container.append(bubble);
+      }
+      container.scrollTop=container.scrollHeight;
+    }
+    function openConversation(waId){
+      state.selectedWaId=waId;
+      const chat=conversations().find(item=>item.waId===waId);
+      el("detailName").textContent=chat?.name || waId;
+      el("detailNumber").textContent=waId;
+      el("detailAvatar").textContent=(chat?.name || waId || "?").trim().charAt(0).toUpperCase();
+      el("listView").style.display="none";el("detailView").classList.add("visible");
+      renderMessages();el("messageInput").focus();
+    }
+    function closeConversation(){
+      state.selectedWaId=null;el("detailView").classList.remove("visible");el("listView").style.display="flex";renderChatList();
+    }
+    function upsertMessage(message){
+      if(!message || !message.id)return;
+      state.messages.set(message.id,{...(state.messages.get(message.id)||{}),...message});
+      renderChatList();if(state.selectedWaId)renderMessages();
+    }
+    async function loadMessages(){
+      state.loading=true;
+      const {data,error}=await supabase.from("hypebrand_whatsapp").select("id,wa_id,name,message_id,direction,message_type,message,media_id,status,timestamp,created_at").order("timestamp",{ascending:false}).limit(500);
+      state.loading=false;
+      if(error){el("chatList").textContent="Gagal memuat percakapan: "+error.message;return;}
+      for(const message of (data||[]))upsertMessage(message);
+      renderChatList();if(state.selectedWaId)renderMessages();
+    }
+    function setConnection(online,label){
+      el("connectionDot").classList.toggle("online",online);
+      el("connectionText").textContent=label;
+    }
+    function subscribeRealtime(){
+      state.channel=supabase.channel("hypebrand-whatsapp-live")
+        .on("postgres_changes",{event:"*",schema:"public",table:"hypebrand_whatsapp"},payload=>{
+          if(payload.eventType==="DELETE"){
+            const id=payload.old?.id;if(id)state.messages.delete(id);
+            renderChatList();if(state.selectedWaId)renderMessages();
+          }else if(payload.new){upsertMessage(payload.new);}
+        })
+        .subscribe(status=>{
+          if(status==="SUBSCRIBED"){setConnection(true,"Realtime aktif");loadMessages();}
+          else if(status==="CHANNEL_ERROR" || status==="TIMED_OUT" || status==="CLOSED"){setConnection(false,"Realtime terputus");}
+          else{setConnection(false,"Menghubungkan");}
+        });
+    }
+    async function sendPayload(payload){
+      const {data,error}=await supabase.functions.invoke("hypebrand-whatsapp-send",{body:payload});
+      if(error)throw error;
+      if(data?.success===false)throw new Error(data?.error?.message || data?.error || "Pesan gagal dikirim ke Meta");
+    }
+    el("backButton").addEventListener("click",closeConversation);
+    el("searchInput").addEventListener("input",event=>{state.search=event.target.value;renderChatList();});
+    document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{
+      state.filter=button.dataset.filter;
+      document.querySelectorAll(".filter").forEach(item=>item.classList.toggle("active",item===button));
+      renderChatList();
+    }));
+    el("composer").addEventListener("submit",async event=>{
+      event.preventDefault();
+      const text=el("messageInput").value.trim();if(!text || !state.selectedWaId)return;
+      const button=el("composer").querySelector(".send");button.disabled=true;
+      try{await sendPayload({to:state.selectedWaId,type:"text",text:{body:text}});el("messageInput").value="";}
+      catch(error){alert("Gagal mengirim pesan: "+(error.message||error));}
+      finally{button.disabled=false;}
+    });
+    el("attachButton").addEventListener("click",async()=>{
+      if(!state.selectedWaId)return;
+      const choice=prompt("Ketik image atau document untuk memilih jenis lampiran:");
+      if(!choice)return;
+      const type=choice.trim().toLowerCase();
+      if(!["image","document"].includes(type)){alert("Jenis lampiran harus image atau document.");return;}
+      const link=prompt("Masukkan URL publik file yang dapat diakses Meta:");
+      if(!link)return;
+      try{
+        new URL(link);
+        await sendPayload({to:state.selectedWaId,type,[type]:{link}});
+      }catch(error){alert("Gagal mengirim lampiran: "+(error.message||error));}
+    });
+    el("messageInput").addEventListener("keydown",event=>{
+      if(event.key==="Enter" && !event.shiftKey){event.preventDefault();el("composer").requestSubmit();}
+    });
+    subscribeRealtime();
+    loadMessages();
+  </script>
+</body>
+</html>
