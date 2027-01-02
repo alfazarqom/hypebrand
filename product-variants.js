@@ -74,7 +74,7 @@
     for(const color of colors){
       for(const size of sizes){
         const c=key(color.color),s=key(size.size),comboKey=c+"::"+s;
-        const match=(combined.get(comboKey)||[]).find(row=>!used.has(String(row.id)));
+        const provenance=(rows||[]).find(row=>row.id&&!used.has(String(row.id))&&(color.sourceIds||[]).includes(String(row.id))&&(size.sourceIds||[]).includes(String(row.id)));\n        const match=provenance||(combined.get(comboKey)||[]).find(row=>!used.has(String(row.id)));
         let source=match;
         if(!source)source=(colorOnly.get(c)||[]).find(row=>!used.has(String(row.id)));
         if(!source)source=(sizeOnly.get(s)||[]).find(row=>!used.has(String(row.id)));
