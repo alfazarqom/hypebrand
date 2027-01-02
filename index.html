@@ -421,7 +421,9 @@
       icons();
     }
     function bindChoiceField(name,value,options){
-      const form=el("productForm"),input=form.elements[name],button=form.querySelector('[data-picker="'+name+'"]');
+      const form=[el("unifiedProductForm"),el("singleProductEditForm"),el("productForm")].find(Boolean);
+      if(!form)throw new Error("Form produk tidak ditemukan untuk "+name);
+      const input=form.elements[name],button=form.querySelector('[data-picker="'+name+'"]');
       const selectValue=next=>{input.value=next;button.textContent=options.find(x=>x.value===next)?.label||next;};
       selectValue(value||options[0].value);
       button.onclick=()=>{
