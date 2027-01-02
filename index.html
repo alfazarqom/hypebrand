@@ -616,7 +616,8 @@
               if(!data)throw new Error("Update variant "+record.id+" tidak menemukan record yang dapat diubah.");
               journal.push({type:"update",id:String(record.id),before});
             }else{
-              const {data,error}=await supabase.from("hypebrand_produk").insert({id:record.id,...payload}).select("id").single();
+              const insertPayload={id:record.id,...payload};if(group.isNew&&!shared.link)delete insertPayload.link;
+              const {data,error}=await supabase.from("hypebrand_produk").insert(insertPayload).select("id").single();
               if(error)throw new Error("Insert variant "+record.id+": "+error.message);
               if(!data)throw new Error("Insert variant "+record.id+" tidak mengembalikan ID.");
               journal.push({type:"insert",id:String(record.id)});
