@@ -118,7 +118,7 @@
     const supabaseUrl = "https://mvwflakurihhakdrlteg.supabase.co";
     const supabasePublishedKey = "sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd";
     const supabase = window.supabase?.createClient ? window.supabase.createClient(supabaseUrl, supabasePublishedKey) : null;
-    const state = { messages:new Map(), selectedWaId:null, page:"chat", filter:"all", search:"", channel:null, loading:false, mediaCache:new Map(), mediaPending:new Set(), mediaFailed:new Set(), readChats:new Set(), products:[], productPage:0, productFilter:"all", productSearch:"", orders:[], orderFilter:"all", orderSearch:"", favorites:new Set() };
+    const state = { messages:new Map(), selectedWaId:null, page:"chat", filter:"all", search:"", channel:null, loading:false, mediaCache:new Map(), mediaPending:new Set(), mediaFailed:new Set(), readChats:new Set(), messageOffset:0, messageHasMore:true, loadingOlder:false, products:[], productPage:0, productFilter:"all", productSearch:"", orders:[], orderFilter:"all", orderSearch:"", favorites:new Set() };
     const el = (id) => document.getElementById(id);
     const escapeText = (value) => String(value ?? "");
     const messageDate = (message) => {
@@ -287,16 +287,28 @@
     function upsertMessage(message){
       if(!message || !message.id)return;
       state.messages.set(message.id,{...(state.messages.get(message.id)||{}),...message});
+      if(!isOutbound(message)&&message.wa_id)state.readChats.delete(message.wa_id);
       renderChatList();if(state.selectedWaId)renderMessages();
     }
     async function loadMessages(){
       if(!supabase){setConnection(false,"Supabase SDK tidak tersedia");return;}
       state.loading=true;
-      const {data,error}=await supabase.from("hypebrand_whatsapp").select("id,wa_id,name,message_id,direction,message_type,message,media_id,status,timestamp,created_at").order("timestamp",{ascending:false}).limit(500);
+      const {data,error}=await supabase.from("hypebrand_whatsapp").select("id,wa_id,name,message_id,direction,message_type,message,media_id,status,timestamp,created_at").order("timestamp",{ascending:false}).range(0,499);
       state.loading=false;
       if(error){el("chatList").textContent="Gagal memuat percakapan: "+error.message;return;}
-      for(const message of (data||[]))upsertMessage(message);
+      for(const message of (data||[]))state.messages.set(message.id,{...(state.messages.get(message.id)||{}),...message});
+      state.messageOffset=(data||[]).length;state.messageHasMore=state.messageOffset===500;
       renderChatList();if(state.selectedWaId)renderMessages();
+    }
+    async function loadOlderMessages(){
+      if(state.loadingOlder||!state.messageHasMore||!state.selectedWaId)return;
+      state.loadingOlder=true;const container=el("messages"),oldHeight=container.scrollHeight,oldTop=container.scrollTop,from=state.messageOffset;
+      const {data,error}=await supabase.from("hypebrand_whatsapp").select("id,wa_id,name,message_id,direction,message_type,message,media_id,status,timestamp,created_at").order("timestamp",{ascending:false}).range(from,from+499);
+      state.loadingOlder=false;
+      if(error){notice("Gagal memuat riwayat pesan: "+error.message);return;}
+      for(const message of (data||[]))state.messages.set(message.id,{...(state.messages.get(message.id)||{}),...message});
+      state.messageOffset+=data?.length||0;state.messageHasMore=(data||[]).length===500;
+      renderMessages();container.scrollTop=container.scrollHeight-oldHeight+oldTop;
     }
     function setConnection(online,label){
       el("connectionDot").classList.toggle("online",online);
@@ -347,6 +359,7 @@
     function attachmentSheet(){el("sheetRoot").innerHTML='<div class="sheet-backdrop" id="attachmentBackdrop"><div class="bottom-sheet"><div class="modal-title">Kirim lampiran</div><button class="sheet-option" data-kind="image">Gambar melalui URL</button><button class="sheet-option" data-kind="document">Dokumen melalui URL</button><button class="sheet-option" data-kind="interactive">Pesan interaktif</button><button class="sheet-option" id="closeSheet">Batal</button></div></div>';const close=()=>el("sheetRoot").replaceChildren();el("closeSheet").onclick=close;el("attachmentBackdrop").onclick=e=>{if(e.target.id==="attachmentBackdrop")close();};el("sheetRoot").querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{const kind=b.dataset.kind;close();attachmentForm(kind);});}
     function attachmentForm(kind){const fields=kind==="interactive"?'<div class="form-field full"><label>Isi pesan</label><textarea name="body" required></textarea></div><div class="form-field full"><label>Pilihan tombol, pisahkan dengan koma</label><input name="labels" required></div>':'<div class="form-field full"><label>URL publik</label><input name="link" type="url" required></div>';el("modalRoot").innerHTML='<div class="modal-backdrop" id="attachmentModalBackdrop"><form class="modal" id="attachmentForm"><div class="modal-title">Lampiran</div><div class="form-grid">'+fields+'</div><div class="modal-actions"><button type="button" class="secondary-btn" id="cancelAttach">Batal</button><button type="submit" class="primary-btn">Kirim</button></div></form></div>';el("cancelAttach").onclick=()=>el("modalRoot").replaceChildren();el("attachmentForm").onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.currentTarget),b=e.currentTarget.querySelector('[type="submit"]');b.disabled=true;try{if(kind==="interactive"){const labels=String(fd.get("labels")).split(",").map(x=>x.trim()).filter(Boolean).slice(0,3);if(!labels.length)throw new Error("Masukkan pilihan tombol.");await sendPayload({to:state.selectedWaId,type:"interactive",interactive:{type:"button",body:{text:String(fd.get("body"))},action:{buttons:labels.map((title,i)=>({type:"reply",reply:{id:"option_"+(i+1),title}}))}}});}else{const link=String(fd.get("link"));new URL(link);await sendPayload({to:state.selectedWaId,type:kind,[kind]:{link}});}el("modalRoot").replaceChildren();notice("Pesan berhasil dikirim.");}catch(err){b.disabled=false;notice("Gagal mengirim: "+(err.message||err));}};}
     el("backButton").addEventListener("click",closeConversation);
+    el("messages").addEventListener("scroll",()=>{if(el("messages").scrollTop<24)loadOlderMessages();});
     document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>{history.pushState({hypebrandPage:button.dataset.page},"","#"+button.dataset.page);setPage(button.dataset.page);}));
     window.addEventListener("popstate",event=>{if(state.selectedWaId){closeConversation();return;}setPage(event.state?.hypebrandPage||"chat");});
     el("searchInput").addEventListener("input",event=>{state.search=event.target.value;renderChatList();});
