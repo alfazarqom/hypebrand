@@ -496,7 +496,7 @@
         const form=e.currentTarget,fd=new FormData(form),v=Object.fromEntries(fd.entries());
         ["price","sale_price","quantity_to_sell_on_facebook"].forEach(k=>v[k]=v[k]===""?null:Number(v[k]));
         v.link=p.link||"https://wa.me/";v.item_group_id=p.item_group_id||group?.key||null;
-        if(group){delete v.color;delete v.size;delete v.image_link;delete v.quantity_to_sell_on_facebook;}
+        if(group){delete v.color;delete v.size;delete v.image_link;delete v.additional_image_link;delete v.price;delete v.sale_price;delete v.quantity_to_sell_on_facebook;}
         v.item_group_id=String(p.item_group_id??"").trim()||null;
         const b=el("standalonePages").querySelector('[form="productForm"][type="submit"]');
         if(!b){notice("Tombol Simpan tidak ditemukan.");return;}
