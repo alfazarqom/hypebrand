@@ -39,7 +39,7 @@
     .placeholder-page strong{display:block;color:var(--text-primary);font-size:16px;margin-bottom:6px}
     .toolbar{padding:12px 16px;background:var(--background);border-bottom:1px solid var(--border);flex:0 0 auto}
     .search{width:100%;height:44px;border:0;border-radius:12px;background:var(--surface-alt);padding:0 13px;outline:none;font-size:14px}
-    .filters{display:flex;gap:8px;margin-top:10px}
+    .filters{display:flex;gap:8px;margin-top:10px}#productFilters{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}#productFilters::-webkit-scrollbar{display:none}
     .filter{border:0;border-radius:18px;background:var(--surface-alt);color:#54656f;padding:7px 13px;font-size:12px}
     .filter.active{background:var(--outgoing);color:var(--primary);font-weight:650}
     .chat-item{width:100%;display:flex;gap:12px;align-items:center;text-align:left;min-height:76px;padding:12px 16px;border:0;border-bottom:1px solid var(--border);background:transparent}
@@ -98,7 +98,7 @@
       </section>
       <section id="productsView" class="page">
         <div class="page-heading"><div><div class="page-title">Products</div><div class="page-subtitle">Kelola katalog produk</div></div><button class="primary-btn" id="addProductButton"><i data-lucide="plus"></i> Tambah</button></div>
-        <div class="stats-grid" id="productStats"></div><div class="toolbar"><input id="productSearch" class="search" type="search" placeholder="Cari nama, brand, kategori..."><div class="filters" id="productFilters"><button class="filter active" data-product-filter="all">Semua</button><button class="filter" data-product-filter="in_stock">Tersedia</button><button class="filter" data-product-filter="out_of_stock">Habis</button><button class="filter" data-product-filter="preorder">Pre-order</button></div></div><div id="productGrid" class="product-grid"><div class="loading">Memuat produk...</div></div><div class="pagination" id="productPagination"></div>
+        <div class="stats-grid" id="productStats"></div><div class="toolbar"><input id="productSearch" class="search" type="search" placeholder="Cari nama, brand, kategori..."><div class="filters" id="productFilters"><button class="filter active" type="button" data-product-filter="all">Semua</button></div></div><div id="productGrid" class="product-grid"><div class="loading">Memuat produk...</div></div><div class="pagination" id="productPagination"></div>
       </section>
       <section id="ordersView" class="page"><div class="page-heading"><div><div class="page-title">Orders</div><div class="page-subtitle">Pesanan pelanggan</div></div></div><div class="toolbar"><input id="orderSearch" class="search" type="search" placeholder="Cari nomor pesanan atau pelanggan..."><div class="filters" id="orderFilters"><button class="filter active" data-order-filter="all">Semua</button><button class="filter" data-order-filter="pending">Pending</button><button class="filter" data-order-filter="processing">Processing</button><button class="filter" data-order-filter="completed">Completed</button><button class="filter" data-order-filter="cancelled">Cancelled</button></div></div><div id="ordersList"><div class="loading">Memuat pesanan...</div></div></section>
       <section id="settingsView" class="page"><div class="page-heading"><div><div class="page-title">Settings</div><div class="page-subtitle">Preferensi aplikasi</div></div></div><div class="settings-list"><div class="settings-group"><h3>ACCOUNT</h3><div class="settings-row"><i data-lucide="user-round"></i><span>Profil bisnis</span><i data-lucide="chevron-right"></i></div></div><div class="settings-group"><h3>WHATSAPP CONFIGURATION</h3><div class="settings-row"><i data-lucide="message-circle"></i><span>Koneksi WhatsApp Business</span><strong id="settingsConnection">Memeriksa...</strong></div></div><div class="settings-group"><h3>APPEARANCE</h3><div class="settings-row"><i data-lucide="sun"></i><span>Tampilan</span><strong>Light</strong></div></div><div class="settings-group"><h3>HELP & SUPPORT</h3><div class="settings-row"><i data-lucide="life-buoy"></i><span>Bantuan dan dukungan</span></div></div><div class="settings-group"><h3>ABOUT</h3><div class="settings-row"><i data-lucide="info"></i><span>HYPEBRAND Mobile</span><strong>v1.0</strong></div></div></div></section>
@@ -365,6 +365,27 @@
     function icons(){window.lucide?.createIcons?.();}
     function money(v,c="IDR"){return new Intl.NumberFormat("id-ID",{style:"currency",currency:c||"IDR",maximumFractionDigits:0}).format(Number(v)||0);}
     function notice(msg){const n=el("messageNotice");n.textContent=msg;n.classList.add("show");clearTimeout(notice.timer);notice.timer=setTimeout(()=>n.classList.remove("show"),4500);}
+    function normalizeProductType(value){return String(value??"").trim().toLocaleLowerCase("id-ID");}
+    function productTypeOptions(products){
+      const unique=new Map();
+      products.forEach(product=>{
+        const label=String(product.product_type??"").trim(),key=normalizeProductType(label);
+        if(key&&!unique.has(key))unique.set(key,label);
+      });
+      return [...unique.entries()].sort((a,b)=>a[1].localeCompare(b[1],"id-ID",{sensitivity:"base"}));
+    }
+    function renderProductFilters(){
+      const root=el("productFilters"),types=productTypeOptions(state.products);
+      const valid=state.productFilter==="all"||state.productFilter==="uncategorized"||types.some(([key])=>state.productFilter==="type:"+key);
+      if(!valid)state.productFilter="all";
+      const buttons=[{key:"all",label:"Semua"},{key:"uncategorized",label:"Tanpa kategori"},...types.map(([key,label])=>({key:"type:"+key,label}))];
+      root.replaceChildren();
+      buttons.forEach(item=>{
+        const button=document.createElement("button");
+        button.type="button";button.className="filter"+(state.productFilter===item.key?" active":"");
+        button.dataset.productFilter=item.key;button.textContent=item.label;root.append(button);
+      });
+    }
     function groups(){
       const map=new Map();
       state.products.forEach(product=>{
@@ -389,6 +410,7 @@
         if(batch.length<batchSize)break;
       }
       state.products=all;
+      renderProductFilters();
       const available=all.filter(product=>product.availability==="in_stock").length;
       const unavailable=all.filter(product=>product.availability==="out_of_stock").length;
       el("productStats").innerHTML='<div class="stat-card"><div class="stat-value">'+all.length+'</div><div class="stat-label">Total variant</div></div><div class="stat-card"><div class="stat-value">'+available+'</div><div class="stat-label">Tersedia</div></div><div class="stat-card"><div class="stat-value">'+unavailable+'</div><div class="stat-label">Stok habis</div></div>';
@@ -396,7 +418,13 @@
     }
     function renderProducts(){
       const q=state.productSearch.toLowerCase().trim();
-      const data=groups().filter(group=>(!q||group.rows.some(product=>[product.title,product.brand,product.product_type].some(value=>String(value||"").toLowerCase().includes(q))))&&(state.productFilter==="all"||group.rows.some(product=>product.availability===state.productFilter)));
+      const data=groups().filter(group=>{
+        const matchesType=state.productFilter==="all"||
+          (state.productFilter==="uncategorized"&&group.rows.some(product=>!normalizeProductType(product.product_type)))||
+          (state.productFilter.startsWith("type:")&&group.rows.some(product=>normalizeProductType(product.product_type)===state.productFilter.slice(5)));
+        const matchesSearch=!q||group.rows.some(product=>[product.title,product.brand,product.product_type].some(value=>String(value||"").toLowerCase().includes(q)));
+        return matchesType&&matchesSearch;
+      });
       const pageSize=20,totalPages=Math.max(1,Math.ceil(data.length/pageSize));
       state.productPage=Math.min(Math.max(0,state.productPage),totalPages-1);
       const pageData=data.slice(state.productPage*pageSize,(state.productPage+1)*pageSize);
@@ -637,8 +665,13 @@
     document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>{history.pushState({hypebrandPage:button.dataset.page},"","#"+button.dataset.page);setPage(button.dataset.page);}));
     window.addEventListener("popstate",event=>{const standalone=el("standalonePages");if(!standalone.hidden){standalone.hidden=true;return;}if(event.state?.hypebrandStandalone){standalone.hidden=false;return;}if(state.selectedWaId){closeConversation();return;}setPage(event.state?.hypebrandPage||"chat");});
     el("searchInput").addEventListener("input",event=>{state.search=event.target.value;renderChatList();});
-    el("productSearch").addEventListener("input",e=>{state.productSearch=e.target.value;renderProducts();});
-    el("productFilters").addEventListener("click",e=>{const b=e.target.closest("[data-product-filter]");if(!b)return;state.productFilter=b.dataset.productFilter;el("productFilters").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));renderProducts();});
+    el("productSearch").addEventListener("input",e=>{state.productSearch=e.target.value;state.productPage=0;renderProducts();});
+    el("productFilters").addEventListener("click",e=>{
+      const b=e.target.closest("[data-product-filter]");if(!b)return;
+      state.productFilter=b.dataset.productFilter;state.productPage=0;
+      el("productFilters").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+      renderProducts();
+    });
     el("addProductButton").addEventListener("click",()=>productForm());
     el("orderSearch").addEventListener("input",e=>{state.orderSearch=e.target.value;renderOrders();});
     el("orderFilters").addEventListener("click",e=>{const b=e.target.closest("[data-order-filter]");if(!b)return;state.orderFilter=b.dataset.orderFilter;el("orderFilters").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));renderOrders();});
