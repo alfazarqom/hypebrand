@@ -514,12 +514,13 @@
         const fd=new FormData(form),shared={title:String(fd.get("title")||"").trim(),brand:String(fd.get("brand")||"").trim()||null,product_type:String(fd.get("product_type")||"").trim()||null,availability:String(fd.get("availability")||"in_stock"),condition:String(fd.get("condition")||"new"),description:String(fd.get("description")||"").trim()||null,link:String(fd.get("link")||"").trim()||null};
         const colorChanges=Array.from(colorList.querySelectorAll(".variant-draft-row")).map(row=>({
           color:String(row.querySelector('[data-field="color"]').value||"").trim(),
+          sourceIds:JSON.parse(row.dataset.sourceIds||"[]"),
           image_link:row.dataset.imageUrl||null,
           additional_image_link:row.dataset.additionalImageUrls||null,
           row
         }));
         const sizeChanges=Array.from(sizeList.querySelectorAll(".variant-draft-row")).map(row=>{
-          const value={size:String(row.querySelector('[data-field="size"]').value||"").trim(),price:null,sale_price:null,row};
+          const value={size:String(row.querySelector('[data-field="size"]').value||"").trim(),sourceIds:JSON.parse(row.dataset.sourceIds||"[]"),price:null,sale_price:null,row};
           for(const key of ["price","sale_price"]){const raw=String(row.querySelector('[data-field="'+key+'"]').value||"").trim();value[key]=raw===""?null:Number(raw);}
           return value;
         });
