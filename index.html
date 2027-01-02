@@ -407,9 +407,10 @@
         const image=p.image_link?'<img class="product-image" loading="lazy" src="'+esc(p.image_link)+'" alt="'+esc(p.title)+'">':'<div class="product-image" style="display:grid;place-items:center"><i data-lucide="image"></i></div>';
         const status=p.availability==="in_stock"?"Tersedia":p.availability==="out_of_stock"?"Habis":"Pre-order";
         const cls=p.availability==="in_stock"?"success":p.availability==="out_of_stock"?"danger":"warning";
-        c.innerHTML=image+'<div class="product-content"><div class="product-name">'+esc(p.title)+'</div><div class="muted">'+esc(p.brand||p.product_type||"")+' · '+group.rows.length+' varian</div><div class="product-price">'+money(p.sale_price||p.price)+'</div><span class="status-pill '+cls+'">'+status+'</span><div class="card-actions"><button class="secondary-btn" data-detail>Varian</button><button class="secondary-btn" data-edit>Edit Group</button></div></div>';
+        c.innerHTML=image+'<div class="product-content"><div class="product-name">'+esc(p.title)+'</div><div class="muted">'+esc(p.brand||p.product_type||"")+' · '+group.rows.length+' varian</div><div class="product-price">'+money(p.sale_price||p.price)+'</div><span class="status-pill '+cls+'">'+status+'</span><div class="card-actions"><button class="secondary-btn" data-detail>Varian</button><button class="secondary-btn" data-edit>Edit Group</button><button class="danger-btn" data-delete>Hapus Group</button></div></div>';
         c.querySelector("[data-detail]").onclick=()=>productGroupDetail(group);
         c.querySelector("[data-edit]").onclick=()=>productForm(group);
+        c.querySelector("[data-delete]").onclick=()=>deleteGroup(group);
         root.append(c);
       });
       el("productPagination").innerHTML='<button class="secondary-btn" id="prevProducts" '+(state.productPage===0?"disabled":"")+'>Sebelumnya</button><span class="muted">Halaman '+(state.productPage+1)+' / '+totalPages+' · '+data.length+' group</span><button class="secondary-btn" id="nextProducts" '+(state.productPage>=totalPages-1?"disabled":"")+'>Berikutnya</button>';
@@ -487,7 +488,7 @@
       openStandalonePage(group?"Edit Produk":"Tambah Produk",markup,actions);
       bindChoiceField("availability",p.availability,[{value:"in_stock",label:"Tersedia"},{value:"out_of_stock",label:"Habis"},{value:"preorder",label:"Pre-order"}]);
       bindChoiceField("condition",p.condition,[{value:"new",label:"Baru"},{value:"refurbished",label:"Refurbished"},{value:"used",label:"Bekas"}]);
-      if(group){["color","size","image_link","quantity_to_sell_on_facebook"].forEach(name=>{const input=el("productForm").elements[name];if(input)input.closest(".form-field").hidden=true;});}
+      if(group){["color","size","image_link","additional_image_link","price","sale_price","quantity_to_sell_on_facebook"].forEach(name=>{const input=el("productForm").elements[name];if(input)input.closest(".form-field").hidden=true;});}
       const close=()=>closeStandalonePage();
       el("cancelProduct").onclick=close;
       el("productForm").onsubmit=async e=>{
