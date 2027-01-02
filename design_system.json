@@ -1,0 +1,410 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "Hypebrand Mobile UI",
+  "version": "1.1.0",
+  "description": "Mobile-first business dashboard with WhatsApp-inspired messaging interface, product management and order management.",
+  "platform": "mobile",
+  "designPrinciples": [
+    "Mobile First",
+    "WhatsApp Inspired",
+    "Clean and Minimal",
+    "Business Focused",
+    "Touch Friendly",
+    "Consistent Components"
+  ],
+  "theme": {
+    "mode": "light",
+    "colors": {
+      "primary": "#075E54",
+      "primaryDark": "#054C44",
+      "secondary": "#25D366",
+      "background": "#FFFFFF",
+      "surface": "#F7F8FA",
+      "surfaceAlt": "#EEF1F3",
+      "textPrimary": "#111B21",
+      "textSecondary": "#667781",
+      "border": "#E9EDEF",
+      "success": "#25D366",
+      "warning": "#FFB74D",
+      "danger": "#EA4335",
+      "info": "#53BDEB",
+      "chatIncoming": "#FFFFFF",
+      "chatOutgoing": "#D9FDD3",
+      "unread": "#25D366"
+    }
+  },
+  "typography": {
+    "fontFamily": "Inter, Roboto, sans-serif",
+    "sizes": {
+      "xs": 11,
+      "sm": 12,
+      "base": 14,
+      "md": 16,
+      "lg": 18,
+      "xl": 20,
+      "2xl": 24,
+      "3xl": 28
+    },
+    "weights": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    }
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 20,
+    "2xl": 24,
+    "3xl": 32
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20,
+    "full": 999
+  },
+  "layout": {
+    "mobile": {
+      "minWidth": 320,
+      "maxWidth": 480,
+      "width": "100%",
+      "height": "100%"
+    },
+    "safeArea": true,
+    "scrollBehavior": "smooth",
+    "navigationPosition": "bottom",
+    "contentPadding": 16
+  },
+  "navigation": {
+    "height": 64,
+    "background": "#FFFFFF",
+    "activeColor": "#075E54",
+    "inactiveColor": "#667781",
+    "items": [
+      {
+        "id": "chats",
+        "label": "Chats",
+        "icon": "message-circle",
+        "screen": "chats"
+      },
+      {
+        "id": "products",
+        "label": "Products",
+        "icon": "package",
+        "screen": "products"
+      },
+      {
+        "id": "orders",
+        "label": "Orders",
+        "icon": "shopping-bag",
+        "screen": "orders"
+      },
+      {
+        "id": "settings",
+        "label": "Settings",
+        "icon": "settings",
+        "screen": "settings"
+      }
+    ]
+  },
+  "components": {
+    "appBar": {
+      "height": 56,
+      "background": "#075E54",
+      "textColor": "#FFFFFF",
+      "showTitle": true,
+      "actions": [
+        "search",
+        "more"
+      ]
+    },
+    "bottomNavigation": {
+      "height": 64,
+      "background": "#FFFFFF",
+      "activeColor": "#075E54",
+      "inactiveColor": "#667781",
+      "showLabels": true,
+      "items": [
+        "chats",
+        "products",
+        "orders",
+        "settings"
+      ]
+    },
+    "searchBar": {
+      "height": 44,
+      "background": "#F0F2F5",
+      "radius": 12,
+      "placeholder": "Search"
+    },
+    "filterTabs": {
+      "activeBackground": "#D9FDD3",
+      "activeText": "#075E54",
+      "radius": 999
+    },
+    "chatList": {
+      "background": "#FFFFFF",
+      "itemHeight": 76,
+      "avatarSize": 52,
+      "showTimestamp": true,
+      "showUnreadBadge": true,
+      "showLastMessage": true,
+      "showOnlineStatus": true,
+      "divider": true
+    },
+    "chatHeader": {
+      "height": 60,
+      "avatarSize": 40,
+      "showBackButton": true,
+      "showContactName": true,
+      "showStatus": true,
+      "actions": [
+        "video",
+        "phone",
+        "more"
+      ]
+    },
+    "messageBubble": {
+      "incoming": {
+        "background": "#FFFFFF",
+        "textColor": "#111B21",
+        "radius": 10,
+        "alignment": "left"
+      },
+      "outgoing": {
+        "background": "#D9FDD3",
+        "textColor": "#111B21",
+        "radius": 10,
+        "alignment": "right"
+      },
+      "metadata": {
+        "timestamp": true,
+        "deliveryStatus": true,
+        "readStatus": true
+      }
+    },
+    "messageComposer": {
+      "minHeight": 48,
+      "background": "#FFFFFF",
+      "inputBackground": "#F0F2F5",
+      "borderRadius": 24,
+      "placeholder": "Message",
+      "actions": [
+        "emoji",
+        "attachment",
+        "camera",
+        "microphone",
+        "send"
+      ]
+    },
+    "floatingActionButton": {
+      "size": 56,
+      "background": "#25D366",
+      "iconColor": "#FFFFFF"
+    },
+    "productCard": {
+      "background": "#FFFFFF",
+      "radius": 14,
+      "imageAspectRatio": "1:1",
+      "showImage": true,
+      "showTitle": true,
+      "showPrice": true,
+      "showAvailability": true,
+      "showActions": true
+    },
+    "productGrid": {
+      "columns": 2,
+      "gap": 12
+    },
+    "orderCard": {
+      "background": "#FFFFFF",
+      "radius": 14,
+      "showOrderId": true,
+      "showCustomer": true,
+      "showDate": true,
+      "showTotal": true,
+      "showStatus": true,
+      "showActions": true
+    },
+    "orderStatus": {
+      "statuses": [
+        "pending",
+        "processing",
+        "completed",
+        "cancelled"
+      ],
+      "colors": {
+        "pending": "#FFB74D",
+        "processing": "#53BDEB",
+        "completed": "#25D366",
+        "cancelled": "#EA4335"
+      }
+    },
+    "profileCard": {
+      "avatarSize": 64,
+      "showName": true,
+      "showEmail": true
+    },
+    "settingsList": {
+      "itemHeight": 56,
+      "showIcon": true,
+      "showDescription": true,
+      "showChevron": true
+    }
+  },
+  "screens": {
+    "chats": {
+      "title": "Chats",
+      "components": [
+        "appBar",
+        "searchBar",
+        "filterTabs",
+        "chatList",
+        "floatingActionButton",
+        "bottomNavigation"
+      ],
+      "filters": [
+        "All",
+        "Unread",
+        "Favorites",
+        "Groups"
+      ]
+    },
+    "conversation": {
+      "title": "Conversation",
+      "components": [
+        "chatHeader",
+        "messageList",
+        "messageBubble",
+        "messageComposer"
+      ]
+    },
+    "products": {
+      "title": "Products",
+      "components": [
+        "appBar",
+        "searchBar",
+        "productFilter",
+        "productGrid",
+        "productCard",
+        "floatingActionButton",
+        "bottomNavigation"
+      ],
+      "actions": [
+        "addProduct",
+        "editProduct",
+        "deleteProduct",
+        "viewProduct"
+      ]
+    },
+    "orders": {
+      "title": "Orders",
+      "components": [
+        "appBar",
+        "searchBar",
+        "orderFilter",
+        "orderList",
+        "orderCard",
+        "orderStatus",
+        "bottomNavigation"
+      ],
+      "filters": [
+        "All",
+        "Pending",
+        "Processing",
+        "Completed",
+        "Cancelled"
+      ],
+      "actions": [
+        "viewOrder",
+        "updateOrderStatus",
+        "contactCustomer"
+      ]
+    },
+    "settings": {
+      "title": "Settings",
+      "components": [
+        "profileCard",
+        "settingsList",
+        "bottomNavigation"
+      ],
+      "sections": [
+        "Account",
+        "WhatsApp Configuration",
+        "Notifications",
+        "Appearance",
+        "Help and Support",
+        "About"
+      ]
+    }
+  },
+  "interaction": {
+    "navigation": {
+      "type": "bottom-tab",
+      "persistent": true,
+      "preserveScreenState": true
+    },
+    "chatList": {
+      "onTap": "openConversation",
+      "onLongPress": "showChatActions",
+      "swipeActions": [
+        "archive",
+        "delete",
+        "markUnread"
+      ]
+    },
+    "message": {
+      "onLongPress": "showMessageActions",
+      "actions": [
+        "reply",
+        "copy",
+        "forward",
+        "star",
+        "delete"
+      ]
+    },
+    "composer": {
+      "onSend": "sendMessage",
+      "onAttachment": "openAttachmentPicker",
+      "onEmoji": "openEmojiPicker"
+    },
+    "products": {
+      "onTap": "viewProduct",
+      "onAdd": "addProduct",
+      "onEdit": "editProduct",
+      "onDelete": "deleteProduct"
+    },
+    "orders": {
+      "onTap": "viewOrder",
+      "onStatusChange": "updateOrderStatus",
+      "onContactCustomer": "openCustomerConversation"
+    }
+  },
+  "states": {
+    "loading": "skeleton",
+    "empty": "empty-state",
+    "error": "error-state",
+    "offline": "offline-indicator",
+    "sending": "sending-indicator",
+    "sent": "single-check",
+    "delivered": "double-check",
+    "read": "double-check-blue"
+  },
+  "accessibility": {
+    "minimumTouchTarget": 44,
+    "keyboardNavigation": true,
+    "screenReaderLabels": true,
+    "contrast": "WCAG-AA"
+  },
+  "removedScreens": [
+    "updates",
+    "communities",
+    "calls"
+  ]
+}
