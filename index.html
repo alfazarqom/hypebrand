@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#075e54">
   <title>HYPEBRAND WhatsApp</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
@@ -10,7 +10,7 @@
   <style>
     :root{font-family:Inter,Roboto,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text-primary);background:#e9edef;font-synthesis:none;text-rendering:optimizeLegibility;--primary:#075e54;--primary-dark:#054c44;--secondary:#25d366;--background:#fff;--surface:#f7f8fa;--surface-alt:#eef1f3;--text-primary:#111b21;--text-secondary:#667781;--border:#e9edef;--incoming:#fff;--outgoing:#d9fdd3;--danger:#ea4335;--warning:#ffb74d;--info:#53bdeb}
     *{box-sizing:border-box}
-    html,body{width:100%;height:100%;margin:0;overflow:hidden}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;touch-action:pan-x pan-y}
     body{display:flex;justify-content:center;background:var(--border)}
     button,input{font:inherit}
     button{cursor:pointer}
@@ -637,6 +637,24 @@
       setConnection(false,"Supabase SDK tidak tersedia");
       el("chatList").textContent="Koneksi Supabase tidak dapat dimulai. Periksa koneksi CDN lalu muat ulang halaman.";
     }
+    // Prevent browser/page zoom gestures while preserving normal touch panning and form controls.
+    const preventPageZoom = event => {
+      if (event.cancelable) event.preventDefault();
+    };
+    document.addEventListener("gesturestart", preventPageZoom, {passive:false});
+    document.addEventListener("gesturechange", preventPageZoom, {passive:false});
+    document.addEventListener("gestureend", preventPageZoom, {passive:false});
+    document.addEventListener("touchmove", event => {
+      if (event.touches && event.touches.length > 1) preventPageZoom(event);
+    }, {passive:false});
+    document.addEventListener("wheel", event => {
+      if (event.ctrlKey || event.metaKey) preventPageZoom(event);
+    }, {passive:false});
+    document.addEventListener("keydown", event => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const key = String(event.key || "").toLowerCase();
+      if (key === "+" || key === "=" || key === "-" || key === "_" || key === "0") preventPageZoom(event);
+    });
     icons();
     applyDesignSystem();
     window.addEventListener("pagehide",()=>{
