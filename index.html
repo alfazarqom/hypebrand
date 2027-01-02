@@ -224,10 +224,20 @@
     });
     el("attachButton").addEventListener("click",async()=>{
       if(!state.selectedWaId)return;
-      const choice=prompt("Ketik image atau document untuk memilih jenis lampiran:");
+      const choice=prompt("Ketik image, document, atau interactive:");
       if(!choice)return;
       const type=choice.trim().toLowerCase();
-      if(!["image","document"].includes(type)){alert("Jenis lampiran harus image atau document.");return;}
+      if(type==="interactive"){
+        const question=prompt("Masukkan teks pertanyaan atau pesan:");
+        if(!question)return;
+        const labels=(prompt("Masukkan pilihan tombol, pisahkan dengan koma (maksimal 3):")||"").split(",").map(item=>item.trim()).filter(Boolean).slice(0,3);
+        if(!labels.length){alert("Masukkan minimal satu pilihan tombol.");return;}
+        try{
+          await sendPayload({to:state.selectedWaId,type:"interactive",interactive:{type:"button",body:{text:question},action:{buttons:labels.map((title,index)=>({type:"reply",reply:{id:"option_"+(index+1),title}}))}}});
+        }catch(error){alert("Gagal mengirim interactive message: "+(error.message||error));}
+        return;
+      }
+      if(!["image","document"].includes(type)){alert("Jenis lampiran harus image, document, atau interactive.");return;}
       const link=prompt("Masukkan URL publik file yang dapat diakses Meta:");
       if(!link)return;
       try{
