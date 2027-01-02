@@ -55,3 +55,16 @@ test("rejects empty attributes and duplicate normalized Color or Size values", (
   assert.match(validateVariantDraft([{ color: "Black" }, { color: " black " }], [{ size: "S" }]).error, /Color/);
   assert.match(validateVariantDraft([{ color: "Black" }], [{ size: "S" }, { size: " s " }]).error, /Size/);
 });
+
+test("preserves combination IDs when Color or Size labels are renamed", () => {
+  const existingRows = [
+    { id: "combo-1", color: "Black", size: "S", image_link: "/black.jpg", price: 100, sale_price: 90 },
+    { id: "combo-2", color: "Black", size: "M", image_link: "/black.jpg", price: 110, sale_price: 100 }
+  ];
+  const derived = deriveVariantAttributes(existingRows);
+  const colors = derived.colors.map(item => ({ ...item, color: "Charcoal" }));
+  const sizes = derived.sizes.map(item => ({ ...item, size: item.size === "S" ? "Small" : "Medium" }));
+  const result = buildVariantMatrix({ colors, sizes, existingRows, idFactory: () => "unexpected-new-id" });
+  assert.deepEqual(result.records.map(row => row.id), ["combo-1", "combo-2"]);
+  assert.equal(result.deleteIds.length, 0);
+});
